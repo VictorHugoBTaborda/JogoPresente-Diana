@@ -1,1 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dossiê Investigativo</title>
+  <!-- Tipografias de arquivo, máquina de escrever e escrita manual -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <!-- Biblioteca p5.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+</head>
+<body>
 
+  <!-- TELA 1: CAPA / DEDICATÓRIA -->
+  <section id="screen-intro" class="screen active">
+    <div class="dossier-cover">
+      <div class="stamp-confidential">CONFIDENCIAL // USO EXCLUSIVO</div>
+      <p class="case-code" id="intro-case-code">ARQUIVO Nº 042-B</p>
+      <h1 id="intro-title">Dossiê: O Mistério do Relógio de Ouro</h1>
+      
+      <div class="dedication-card">
+        <p class="dedication-to">Para <strong id="intro-friend-name">[NOME DA AMIGA]</strong>,</p>
+        <p id="intro-dedication-text">
+          Este caso foi preparado especialmente para você. Leia cada pista com atenção: nem tudo é o que parece.
+        </p>
+      </div>
+
+      <div class="instructions-box">
+        <h3>Como investigar:</h3>
+        <ul>
+          <li>Clique nos documentos espalhados sobre a mesa para examiná-los.</li>
+          <li>Anote descobertas importantes no <strong>Quadro de Pistas</strong>.</li>
+          <li>Responda à pergunta de dedução de cada etapa para desbloquear o próximo envelope.</li>
+        </ul>
+      </div>
+
+      <div class="intro-actions">
+        <button id="btn-start" class="btn-primary">Abrir o dossiê</button>
+        <button id="btn-continue" class="btn-secondary hidden">Continuar investigação salva</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 2: MESA DE INVESTIGAÇÃO -->
+  <main id="screen-board" class="screen hidden">
+    <!-- Cabeçalho Superior -->
+    <header class="top-bar">
+      <div class="header-info">
+        <span class="badge-confidential">CASO ATIVO</span>
+        <h2 id="board-case-title">Dossiê: O Mistério do Relógio de Ouro</h2>
+      </div>
+      <div class="header-controls">
+        <button id="btn-summary" class="btn-small" title="Ver resumo inicial">Resumo do Caso</button>
+        <button id="btn-clues" class="btn-small btn-accent">
+          Quadro de Pistas (<span id="clue-count">0</span>)
+        </button>
+        <button id="btn-reset" class="btn-small btn-danger" title="Apagar progresso">Reiniciar</button>
+      </div>
+    </header>
+
+    <!-- Barra de Envelopes (Progresso) -->
+    <nav class="envelopes-bar" id="envelopes-bar" aria-label="Etapas e Envelopes">
+      <!-- Renderizado dinamicamente via JS -->
+    </nav>
+
+    <!-- Área Principal: Canvas p5.js + Painel de Dedução -->
+    <div class="workspace-grid">
+      <!-- Palco p5.js -->
+      <div class="canvas-wrapper">
+        <div id="p5-canvas-container"></div>
+        <p class="canvas-hint">💡 Clique ou toque em qualquer peça na mesa para ler seu conteúdo completo.</p>
+      </div>
+
+      <!-- Painel Lateral de Pergunta / Dedução da Etapa Atual -->
+      <aside class="deduction-panel" id="deduction-panel">
+        <div class="panel-header">
+          <span class="step-label" id="step-label">ETAPA 1 DE 3</span>
+          <h3 id="step-title">Título da Etapa</h3>
+        </div>
+        
+        <p class="step-objective" id="step-objective">Objetivo da etapa...</p>
+
+        <div class="question-box">
+          <p class="question-text" id="question-text">Pergunta de dedução?</p>
+          <div id="options-container" class="options-list"></div>
+          
+          <!-- Campo opcional para resposta escrita (quando habilitado na etapa) -->
+          <div id="text-answer-container" class="text-answer-box hidden">
+            <label for="text-answer-input">Ou digite sua conclusão:</label>
+            <input type="text" id="text-answer-input" placeholder="Digite aqui..." />
+          </div>
+
+          <div class="question-actions">
+            <button id="btn-submit-answer" class="btn-primary">Confirmar Dedução</button>
+            <button id="btn-hint" class="btn-ghost">Pedir Dica</button>
+          </div>
+
+          <div id="feedback-box" class="feedback-box hidden"></div>
+          <div id="hint-box" class="hint-box hidden"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- MODAL: VISUALIZADOR DE DOCUMENTO -->
+  <div id="modal-document" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content paper-sheet">
+      <button class="modal-close" id="close-doc-modal" aria-label="Fechar">✕</button>
+      <div class="doc-meta">
+        <span id="doc-type-badge" class="doc-badge">DEPOIMENTO</span>
+        <span id="doc-id-code" class="doc-code">DOC-01</span>
+      </div>
+      <h2 id="doc-title">Título do Documento</h2>
+      <div id="doc-visual-preview" class="doc-visual-preview hidden"></div>
+      <div id="doc-body" class="doc-body"></div>
+      
+      <div class="doc-footer">
+        <button id="btn-toggle-clue" class="btn-primary">📌 Registrar no Quadro de Pistas</button>
+        <button id="btn-close-doc-footer" class="btn-secondary">Voltar à mesa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QUADRO DE PISTAS -->
+  <div id="modal-clues" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content corkboard-sheet">
+      <button class="modal-close" id="close-clues-modal" aria-label="Fechar">✕</button>
+      <h2>Quadro de Pistas Coletadas</h2>
+      <p class="modal-subtitle">Evidências que você destacou durante a investigação e o que elas sugerem.</p>
+      
+      <div id="clues-list" class="clues-list">
+        <!-- Pistas adicionadas aparecem aqui -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESUMO INICIAL DA OCORRÊNCIA -->
+  <div id="modal-summary" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content paper-sheet">
+      <button class="modal-close" id="close-summary-modal" aria-label="Fechar">✕</button>
+      <div class="stamp-confidential">RELATÓRIO INICIAL</div>
+      <h2 id="summary-title">Resumo da Ocorrência</h2>
+      <div id="summary-body" class="doc-body"></div>
+      <div class="doc-footer">
+        <button id="btn-close-summary" class="btn-primary">Entendido, voltar ao caso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 3: REVELAÇÃO FINAL -->
+  <section id="screen-finale" class="screen hidden">
+    <div class="dossier-cover finale-sheet">
+      <div class="stamp-solved">CASO ENCERRADO // SOLUCIONADO</div>
+      <h1 id="finale-title">A Verdade Sobre o Caso</h1>
+      
+      <div id="finale-story" class="finale-story"></div>
+
+      <div class="finale-evidence-recap">
+        <h3>Como as peças se encaixaram:</h3>
+        <ul id="finale-clues-recap"></ul>
+      </div>
+
+      <div class="dedication-card finale-dedication">
+        <p class="dedication-to">Parabéns, detetive <strong id="finale-friend-name">[NOME DA AMIGA]</strong>!</p>
+        <p id="finale-personal-message"></p>
+      </div>
+
+      <div class="intro-actions">
+        <button id="btn-review-board" class="btn-secondary">Rever documentos na mesa</button>
+        <button id="btn-restart-all" class="btn-primary">Jogar novamente do início</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scripts do Projeto -->
+  <script src="dados-caso.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
