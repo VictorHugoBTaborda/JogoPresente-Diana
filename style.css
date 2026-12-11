@@ -1,14 +1,14 @@
 :root {
-  --bg-desk: #1e2d24;          /* Verde escuro mesa de feltro/arquivo */
-  --bg-desk-dark: #141f18;
-  --paper-cream: #f4efe1;      /* Papel creme envelhecido */
+  --bg-desk: #1e2d24;
+  --bg-desk-dark: #121b15;
+  --paper-cream: #f4efe1;
   --paper-dark: #e6dec8;
-  --ink-brown: #2c221e;        /* Texto principal marrom escuro */
+  --ink-brown: #2c221e;
   --ink-muted: #5c4d44;
-  --accent-red: #9e2a2b;       /* Vermelho queimado carimbo/fios */
+  --accent-red: #9e2a2b;
   --accent-red-hover: #7d1f20;
   --accent-gold: #b08938;
-  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.42);
 }
 
 * {
@@ -30,7 +30,26 @@ body {
   display: none !important;
 }
 
-/* --- BOTÕES --- */
+/* --- BOTÃO FLUTUANTE DE ÁUDIO --- */
+.audio-floating-btn {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 200;
+  background-color: #141f18;
+  color: var(--paper-cream);
+  border: 1px solid var(--accent-gold);
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+}
+.audio-floating-btn.playing {
+  background-color: #264733;
+  border-color: #6bc48d;
+}
+
+/* --- BOTÕES GERAIS --- */
 button {
   font-family: 'Courier Prime', monospace;
   cursor: pointer;
@@ -52,12 +71,17 @@ button {
   transform: translateY(-1px);
 }
 
+.btn-large {
+  padding: 15px 28px;
+  font-size: 1.08rem;
+}
+
 .btn-secondary {
   background-color: var(--paper-dark);
   color: var(--ink-brown);
   border: 1px solid #b8ad94;
-  padding: 12px 18px;
-  font-size: 0.95rem;
+  padding: 11px 18px;
+  font-size: 0.92rem;
 }
 .btn-secondary:hover {
   background-color: #dcd2b8;
@@ -73,7 +97,7 @@ button {
 
 .btn-small {
   padding: 7px 12px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   background: var(--paper-cream);
   color: var(--ink-brown);
 }
@@ -84,15 +108,12 @@ button {
   background: var(--accent-gold);
   color: #fff;
 }
-.btn-accent:hover {
-  background: #96732b;
-}
 .btn-danger {
   background: #4a2525;
   color: #f4d6d6;
 }
 
-/* --- TELA INICIAL E FINAL (CAPA DO DOSSIÊ) --- */
+/* --- TELA DE TÍTULO --- */
 .screen {
   width: 100%;
   min-height: 100vh;
@@ -102,18 +123,27 @@ button {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 24px 16px;
+  padding: 28px 16px;
 }
 
 .dossier-cover {
   background-color: var(--paper-cream);
-  max-width: 720px;
+  max-width: 740px;
   width: 100%;
-  padding: 36px 32px;
+  padding: 40px 36px;
   border-radius: 6px;
-  border-left: 14px solid #c9b997;
+  border-left: 16px solid #c9b997;
   box-shadow: var(--shadow-soft);
   position: relative;
+}
+
+.cover-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .stamp-confidential, .stamp-solved {
@@ -123,15 +153,15 @@ button {
   color: var(--accent-red);
   border: 3px solid var(--accent-red);
   padding: 4px 10px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   letter-spacing: 1px;
-  transform: rotate(-2deg);
-  margin-bottom: 14px;
+  transform: rotate(-1.5deg);
 }
 
 .stamp-solved {
   color: #245c36;
   border-color: #245c36;
+  margin-bottom: 14px;
 }
 
 .case-code {
@@ -140,49 +170,148 @@ button {
   font-size: 0.9rem;
 }
 
-.dossier-cover h1 {
-  font-size: 2rem;
-  margin: 6px 0 20px;
+.main-game-title {
+  font-size: 2.3rem;
+  margin: 8px 0 4px;
   color: var(--ink-brown);
+}
+
+.subtitle-tagline {
+  font-family: 'Courier Prime', monospace;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  margin-bottom: 24px;
 }
 
 .dedication-card {
   background-color: #fbf8f0;
   border: 1px dashed #b5a789;
-  padding: 20px;
+  padding: 22px;
   border-radius: 4px;
-  margin-bottom: 22px;
+  margin-bottom: 26px;
 }
 
 .dedication-to {
   font-family: 'Caveat', cursive;
-  font-size: 1.7rem;
+  font-size: 1.75rem;
   color: var(--accent-red);
   margin-bottom: 6px;
 }
 
-.instructions-box {
-  background: var(--paper-dark);
-  padding: 16px 20px;
-  border-radius: 4px;
-  margin-bottom: 24px;
-  font-size: 0.95rem;
-}
-
-.instructions-box h3 {
-  font-family: 'Courier Prime', monospace;
-  font-size: 1rem;
-  margin-bottom: 8px;
-}
-
-.instructions-box ul {
-  padding-left: 20px;
+.center-actions {
+  justify-content: center;
 }
 
 .intro-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* --- TELA 2: CENTRAL DE CASOS (FÁCIL, MÉDIO, DIFÍCIL) --- */
+#screen-cases {
+  padding: 32px 20px 64px;
+}
+
+.hub-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.hub-header {
+  background-color: var(--bg-desk-dark);
+  color: var(--paper-cream);
+  padding: 22px 26px;
+  border-radius: 6px;
+  border-bottom: 3px solid var(--accent-gold);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.hub-header h2 {
+  font-size: 1.6rem;
+  margin-top: 6px;
+}
+
+.hub-subtitle {
+  font-family: 'Courier Prime', monospace;
+  color: #b7c9bd;
+  font-size: 0.9rem;
+}
+
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 22px;
+}
+
+.case-folder-card {
+  background-color: var(--paper-cream);
+  border-radius: 6px;
+  padding: 24px;
+  border-top: 10px solid #c9b997;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease;
+}
+
+.case-folder-card:hover {
+  transform: translateY(-4px);
+}
+
+.difficulty-pill {
+  display: inline-block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.78rem;
+  font-weight: bold;
+  padding: 3px 10px;
+  border-radius: 3px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.diff-facil {
+  background-color: #d6eddd;
+  color: #1d5730;
+  border: 1px solid #8fc9a2;
+}
+
+.diff-medio {
+  background-color: #faecc8;
+  color: #70500e;
+  border: 1px solid #d9b664;
+}
+
+.diff-dificil {
+  background-color: #f7dada;
+  color: #821d1e;
+  border: 1px solid #cf7c7d;
+}
+
+.case-folder-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+
+.case-folder-desc {
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+}
+
+.case-folder-meta {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.82rem;
+  background: var(--paper-dark);
+  padding: 10px 12px;
+  border-radius: 4px;
+  margin-bottom: 16px;
 }
 
 /* --- TOPO DA MESA DE INVESTIGAÇÃO --- */
@@ -200,16 +329,18 @@ button {
 
 .header-info {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .header-info h2 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
 }
 
 .badge-confidential {
   background: var(--accent-red);
+  color: #fff;
   font-family: 'Courier Prime', monospace;
   font-size: 0.75rem;
   padding: 3px 8px;
@@ -255,7 +386,6 @@ button {
   background: var(--paper-cream);
   color: var(--ink-brown);
   border-color: var(--accent-gold);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
 }
 
 .envelope-tab.completed {
@@ -263,12 +393,12 @@ button {
   color: #d9ede0;
 }
 
-/* --- ÁREA DE TRABALHO (CANVAS + DEDUÇÃO) --- */
+/* --- ÁREA DE TRABALHO --- */
 .workspace-grid {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: 20px;
-  padding: 20px;
+  padding: 20px 20px 64px;
   max-width: 1400px;
   margin: 0 auto;
 }
@@ -319,7 +449,7 @@ button {
 }
 
 .deduction-panel h3 {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   margin: 4px 0 8px;
 }
 
@@ -334,7 +464,7 @@ button {
 .question-text {
   font-weight: 700;
   margin-bottom: 12px;
-  font-size: 1.02rem;
+  font-size: 1rem;
 }
 
 .options-list {
@@ -353,8 +483,7 @@ button {
   padding: 10px 12px;
   border-radius: 4px;
   cursor: pointer;
-  transition: background 0.15s;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 .option-item:hover {
@@ -417,7 +546,7 @@ button {
   color: #594414;
 }
 
-/* --- MODAIS (DOCUMENTOS E QUADRO DE PISTAS) --- */
+/* --- MODAIS --- */
 .modal {
   position: fixed;
   inset: 0;
@@ -426,7 +555,7 @@ button {
   justify-content: center;
   align-items: center;
   padding: 16px;
-  z-index: 100;
+  z-index: 150;
 }
 
 .modal-content {
@@ -479,17 +608,17 @@ button {
   margin: 14px 0 20px;
   border-radius: 4px;
   white-space: pre-line;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
 }
 
 .doc-visual-preview {
   background: #e9e2d0;
   border: 1px solid #c2b69b;
-  padding: 14px;
-  margin-top: 12px;
+  padding: 12px;
+  margin-top: 10px;
   border-radius: 4px;
   font-family: 'Courier Prime', monospace;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 }
 
 .doc-footer {
@@ -498,7 +627,6 @@ button {
   gap: 10px;
 }
 
-/* Quadro de Pistas */
 .clues-list {
   display: flex;
   flex-direction: column;
@@ -523,7 +651,6 @@ button {
   margin-bottom: 4px;
 }
 
-/* Tela Final */
 .finale-story {
   margin: 16px 0;
   white-space: pre-line;
@@ -541,15 +668,14 @@ button {
   margin-top: 8px;
 }
 
-/* --- RESPONSIVIDADE --- */
 @media (max-width: 900px) {
   .workspace-grid {
     grid-template-columns: 1fr;
   }
   .dossier-cover {
-    padding: 24px 20px;
+    padding: 26px 20px;
   }
-  .dossier-cover h1 {
-    font-size: 1.55rem;
+  .main-game-title {
+    font-size: 1.75rem;
   }
 }

@@ -1,107 +1,261 @@
 /**
  * ============================================================================
- * MOTOR DO JOGO INVESTIGATIVO (p5.js + Gerenciamento de Estado + UI)
+ * MOTOR DO JOGO INVESTIGATIVO (p5.js + Áudio Sintetizado + 3 Casos)
  * ============================================================================
  */
 
-const STORAGE_KEY = "dossie_investigativo_save_v1";
+const STORAGE_KEY = "dossie_colecao_save_v2";
 
-// Estado explícito do jogo
-let gameState = {
-  screen: "intro",          // 'intro' | 'board' | 'finale'
-  currentStage: 1,          // Etapa atual (1 até CASE_DATA.stages.length)
-  unlockedStages: [1],      // Envelopes desbloqueados
-  completedStages: [],      // Envelopes concluídos
-  examinedDocs: [],         // IDs dos documentos já abertos
-  savedClues: [],           // IDs dos documentos fixados no Quadro de Pistas
-  selectedDocId: null,      // Documento aberto no modal atual
-  hintVisible: false        // Se a dica da etapa atual está visível
+// Estado global da aplicação
+let appState = {
+  screen: "intro",         // 'intro' | 'cases' | 'board' | 'finale'
+  activeCaseId: null,      // ID do caso selecionado ('caso-facil', 'caso-medio', 'caso-dificil')
+  casesProgress: {}        // Progresso salvo individualmente por caso
 };
 
-// Variáveis auxiliares do Canvas p5.js
 let docCardsVisuals = [];
 let hoveredDocId = null;
 let p5Instance = null;
 
 // ============================================================================
-// INICIALIZAÇÃO E PERSISTÊNCIA (localStorage)
+// SISTEMA DE ÁUDIO (MÚSICA DE MISTÉRIO + EFEITOS SONOROS SEM ARQUIVOS EXTERNOS)
+// ============================================================================
+
+const SoundEngine = {
+  ctx: null,
+  isPlaying: false,
+  loopTimer: null,
+  stepIndex: 0,
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  },
+
+  toggleMusic() {
+    this.init();
+    if (this.isPlaying) {
+      this.stopMusic();
+    } else {
+      this.startMusic();
+    }
+    updateAudioButtonUI();
+  },
+
+  startMusic() {
+    this.init();
+    if (this.isPlaying) return;
+    this.isPlaying = true;
+
+    // Progressão de acordes menores suaves (estilo mistério/noir)
+    const chords = [
+      [146.83, 174.61, 220.00], // Dm
+      [130.81, 164.81, 196.00], // C
+      [116.54, 146.83, 174.61], // Bb
+      [110.00, 138.59, 164.81]  // A
+    ];
+
+    const playAmbientStep = () => {
+      if (!this.isPlaying || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const chord = chords[this.stepIndex % chords.length];
+
+      chord.forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = i === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.022, now + 0.8);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 3.5);
+      });
+
+      this.stepIndex++;
+    };
+
+    playAmbientStep();
+    this.loopTimer = setInterval(playAmbientStep, 3600);
+    updateAudioButtonUI();
+  },
+
+  stopMusic() {
+    this.isPlaying = false;
+    if (this.loopTimer) {
+      clearInterval(this.loopTimer);
+      this.loopTimer = null;
+    }
+    updateAudioButtonUI();
+  },
+
+  // Efeito sonoro de papel virando ao abrir documento
+  playPaperSound() {
+    if (!this.isPlaying || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const bufferSize = this.ctx.sampleRate * 0.14;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1100, now);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(now);
+  },
+
+  // Efeito sonoro de confirmação / desbloqueio de envelope
+  playSuccessChime() {
+    if (!this.isPlaying || !this.ctx) return;
+    const notes = [440, 554.37, 659.25];
+    notes.forEach((freq, idx) => {
+      const now = this.ctx.currentTime + idx * 0.09;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    });
+  },
+
+  // Efeito sonoro suave de erro
+  playErrorThud() {
+    if (!this.isPlaying || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.25);
+  }
+};
+
+function updateAudioButtonUI() {
+  const btn = document.getElementById("btn-audio-toggle");
+  if (SoundEngine.isPlaying) {
+    btn.textContent = "🔊 Música: ON";
+    btn.classList.add("playing");
+  } else {
+    btn.textContent = "🔇 Música: OFF";
+    btn.classList.remove("playing");
+  }
+}
+
+// ============================================================================
+// INICIALIZAÇÃO E PERSISTÊNCIA
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  applyPersonalization();
-  checkSavedProgress();
+  loadSavedData();
+  applyCoverPersonalization();
   bindUIEvents();
 });
 
-function applyPersonalization() {
-  document.title = CASE_DATA.caseTitle;
-  document.getElementById("intro-case-code").textContent = CASE_DATA.caseCode;
-  document.getElementById("intro-title").textContent = CASE_DATA.caseTitle;
-  document.getElementById("intro-friend-name").textContent = CASE_DATA.friendName;
-  document.getElementById("intro-dedication-text").textContent = CASE_DATA.dedicationText;
-
-  document.getElementById("board-case-title").textContent = CASE_DATA.caseTitle;
-  document.getElementById("summary-title").textContent = CASE_DATA.initialSummaryTitle;
-  document.getElementById("summary-body").textContent = CASE_DATA.initialSummaryText;
-
-  document.getElementById("finale-friend-name").textContent = CASE_DATA.friendName;
-  document.getElementById("finale-personal-message").textContent = CASE_DATA.finaleMessage;
-}
-
-function checkSavedProgress() {
+function loadSavedData() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.currentStage) {
-        document.getElementById("btn-continue").classList.remove("hidden");
+      if (parsed && parsed.casesProgress) {
+        appState.casesProgress = parsed.casesProgress;
       }
     } catch (e) {
-      console.warn("Save corrompido ignorado.");
+      console.warn("Progresso anterior ignorado.");
     }
   }
 }
 
-function saveProgress() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+function saveData() {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ casesProgress: appState.casesProgress })
+  );
 }
 
-function loadProgress() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) {
-    gameState = JSON.parse(raw);
+function getActiveCaseData() {
+  return GAME_COLLECTION.cases.find((c) => c.id === appState.activeCaseId);
+}
+
+function getActiveCaseState() {
+  const caseId = appState.activeCaseId;
+  if (!appState.casesProgress[caseId]) {
+    appState.casesProgress[caseId] = {
+      currentStage: 1,
+      unlockedStages: [1],
+      completedStages: [],
+      examinedDocs: [],
+      savedClues: [],
+      selectedDocId: null,
+      hintVisible: false,
+      solved: false
+    };
   }
+  return appState.casesProgress[caseId];
 }
 
-function resetProgress() {
-  if (!confirm("Deseja realmente apagar seu progresso e reiniciar o caso?")) return;
-  localStorage.removeItem(STORAGE_KEY);
-  gameState = {
-    screen: "intro",
-    currentStage: 1,
-    unlockedStages: [1],
-    completedStages: [],
-    examinedDocs: [],
-    savedClues: [],
-    selectedDocId: null,
-    hintVisible: false
-  };
-  switchScreen("intro");
-  document.getElementById("btn-continue").classList.add("hidden");
+function applyCoverPersonalization() {
+  document.title = GAME_COLLECTION.mainTitle;
+  document.getElementById("intro-series-code").textContent = GAME_COLLECTION.seriesCode;
+  document.getElementById("intro-main-title").textContent = GAME_COLLECTION.mainTitle;
+  document.getElementById("intro-friend-name").textContent = GAME_COLLECTION.friendName;
+  document.getElementById("intro-dedication-text").textContent = GAME_COLLECTION.dedicationText;
+  document.getElementById("finale-friend-name").textContent = GAME_COLLECTION.friendName;
 }
 
 // ============================================================================
-// NAVEGAÇÃO ENTRE TELAS E RENDERIZAÇÃO DE INTERFACE
+// NAVEGAÇÃO ENTRE TELAS
 // ============================================================================
 
 function switchScreen(screenName) {
-  gameState.screen = screenName;
+  appState.screen = screenName;
   document.getElementById("screen-intro").classList.add("hidden");
+  document.getElementById("screen-cases").classList.add("hidden");
   document.getElementById("screen-board").classList.add("hidden");
   document.getElementById("screen-finale").classList.add("hidden");
 
   if (screenName === "intro") {
     document.getElementById("screen-intro").classList.remove("hidden");
+  } else if (screenName === "cases") {
+    document.getElementById("screen-cases").classList.remove("hidden");
+    renderCasesHub();
   } else if (screenName === "board") {
     document.getElementById("screen-board").classList.remove("hidden");
     initP5IfNeeded();
@@ -110,8 +264,83 @@ function switchScreen(screenName) {
     document.getElementById("screen-finale").classList.remove("hidden");
     renderFinaleUI();
   }
-  saveProgress();
 }
+
+// ============================================================================
+// TELA 2: CENTRAL DE SELEÇÃO DOS 3 CASOS
+// ============================================================================
+
+function renderCasesHub() {
+  const grid = document.getElementById("cases-grid");
+  grid.innerHTML = "";
+
+  GAME_COLLECTION.cases.forEach((caseItem) => {
+    const progress = appState.casesProgress[caseItem.id];
+    const totalStages = caseItem.stages.length;
+    const completedCount = progress ? progress.completedStages.length : 0;
+    const isSolved = progress && progress.solved;
+
+    let statusText = "Não iniciado";
+    let buttonLabel = "Abrir Pasta do Caso";
+    if (isSolved) {
+      statusText = "✅ Caso Solucionado";
+      buttonLabel = "Rever Caso / Conclusão";
+    } else if (completedCount > 0 || (progress && progress.examinedDocs.length > 0)) {
+      statusText = `Em andamento (${completedCount}/${totalStages} etapas)`;
+      buttonLabel = "Continuar Investigação";
+    }
+
+    const card = document.createElement("article");
+    card.className = "case-folder-card";
+    card.innerHTML = `
+      <div>
+        <span class="difficulty-pill ${caseItem.difficultyClass}">
+          Nível ${caseItem.difficulty} • ~${caseItem.estimatedTime}
+        </span>
+        <p class="case-code">${caseItem.caseCode}</p>
+        <h3>${caseItem.title}</h3>
+        <p class="case-folder-desc">${caseItem.shortDescription}</p>
+      </div>
+      <div>
+        <div class="case-folder-meta">
+          <div><strong>Envelopes:</strong> ${totalStages} etapas</div>
+          <div><strong>Status:</strong> ${statusText}</div>
+        </div>
+        <button class="btn-primary" style="width: 100%;">${buttonLabel}</button>
+      </div>
+    `;
+
+    card.querySelector("button").addEventListener("click", () => {
+      SoundEngine.playPaperSound();
+      openCase(caseItem.id);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function openCase(caseId) {
+  appState.activeCaseId = caseId;
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
+
+  document.getElementById("board-case-title").textContent = caseData.title;
+  document.getElementById("board-difficulty-badge").textContent = `NÍVEL ${caseData.difficulty.toUpperCase()}`;
+  document.getElementById("summary-title").textContent = caseData.initialSummaryTitle;
+  document.getElementById("summary-body").textContent = caseData.initialSummaryText;
+  document.getElementById("finale-personal-message").textContent = caseData.finaleMessage;
+
+  switchScreen("board");
+
+  // Abre automaticamente o resumo inicial na primeira vez que entra no caso
+  if (state.examinedDocs.length === 0 && state.completedStages.length === 0) {
+    document.getElementById("modal-summary").classList.remove("hidden");
+  }
+}
+
+// ============================================================================
+// TELA 3: MESA DE INVESTIGAÇÃO E DEDUÇÃO
+// ============================================================================
 
 function renderBoardUI() {
   renderEnvelopesBar();
@@ -123,11 +352,13 @@ function renderBoardUI() {
 function renderEnvelopesBar() {
   const bar = document.getElementById("envelopes-bar");
   bar.innerHTML = "";
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
 
-  CASE_DATA.stages.forEach((stage) => {
-    const isUnlocked = gameState.unlockedStages.includes(stage.id);
-    const isCompleted = gameState.completedStages.includes(stage.id);
-    const isCurrent = gameState.currentStage === stage.id;
+  caseData.stages.forEach((stage) => {
+    const isUnlocked = state.unlockedStages.includes(stage.id);
+    const isCompleted = state.completedStages.includes(stage.id);
+    const isCurrent = state.currentStage === stage.id;
 
     const btn = document.createElement("button");
     btn.className = "envelope-tab";
@@ -151,8 +382,9 @@ function renderEnvelopesBar() {
 
     if (isUnlocked) {
       btn.addEventListener("click", () => {
-        gameState.currentStage = stage.id;
-        gameState.hintVisible = false;
+        SoundEngine.playPaperSound();
+        state.currentStage = stage.id;
+        state.hintVisible = false;
         renderBoardUI();
       });
     }
@@ -162,18 +394,19 @@ function renderEnvelopesBar() {
 }
 
 function renderCurrentStagePanel() {
-  const stage = CASE_DATA.stages.find((s) => s.id === gameState.currentStage);
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
+  const stage = caseData.stages.find((s) => s.id === state.currentStage);
   if (!stage) return;
 
-  const isCompleted = gameState.completedStages.includes(stage.id);
+  const isCompleted = state.completedStages.includes(stage.id);
 
   document.getElementById("step-label").textContent =
-    `ETAPA ${stage.id} DE ${CASE_DATA.stages.length}`;
+    `ETAPA ${stage.id} DE ${caseData.stages.length}`;
   document.getElementById("step-title").textContent = stage.title;
   document.getElementById("step-objective").textContent = stage.objective;
   document.getElementById("question-text").textContent = stage.question;
 
-  // Renderizar alternativas
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
 
@@ -197,21 +430,15 @@ function renderCurrentStagePanel() {
     optionsContainer.appendChild(label);
   });
 
-  // Campo de texto opcional
   const textContainer = document.getElementById("text-answer-container");
   const textInput = document.getElementById("text-answer-input");
   textInput.value = "";
-  if (stage.allowTextInput) {
-    textContainer.classList.remove("hidden");
-  } else {
-    textContainer.classList.add("hidden");
-  }
+  textContainer.classList.toggle("hidden", !stage.allowTextInput);
 
-  // Feedback e Dicas
   const feedbackBox = document.getElementById("feedback-box");
   const hintBox = document.getElementById("hint-box");
   hintBox.textContent = `💡 Dica: ${stage.hint}`;
-  hintBox.classList.toggle("hidden", !gameState.hintVisible);
+  hintBox.classList.toggle("hidden", !state.hintVisible);
 
   if (isCompleted) {
     feedbackBox.className = "feedback-box success";
@@ -223,14 +450,15 @@ function renderCurrentStagePanel() {
 }
 
 function handleAnswerSubmit() {
-  const stage = CASE_DATA.stages.find((s) => s.id === gameState.currentStage);
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
+  const stage = caseData.stages.find((s) => s.id === state.currentStage);
   if (!stage) return;
 
   const selectedRadio = document.querySelector('input[name="stage-option"]:checked');
   const typedText = document.getElementById("text-answer-input").value.trim().toLowerCase();
 
   let isCorrect = false;
-
   if (selectedRadio && selectedRadio.value === stage.correctOptionId) {
     isCorrect = true;
   } else if (stage.allowTextInput && typedText.length > 2 && Array.isArray(stage.acceptedKeywords)) {
@@ -240,6 +468,7 @@ function handleAnswerSubmit() {
   const feedbackBox = document.getElementById("feedback-box");
 
   if (!selectedRadio && (!stage.allowTextInput || typedText.length === 0)) {
+    SoundEngine.playErrorThud();
     feedbackBox.className = "feedback-box error";
     feedbackBox.textContent = "Selecione uma alternativa antes de confirmar sua dedução.";
     feedbackBox.classList.remove("hidden");
@@ -247,16 +476,18 @@ function handleAnswerSubmit() {
   }
 
   if (!isCorrect) {
+    SoundEngine.playErrorThud();
     feedbackBox.className = "feedback-box error";
     feedbackBox.textContent =
-      "Essa hipótese não explica todas as evidências disponíveis. Revise os documentos na mesa com atenção e tente novamente.";
+      "Essa hipótese não explica todas as evidências. Revise os documentos na mesa com atenção e tente novamente.";
     feedbackBox.classList.remove("hidden");
     return;
   }
 
   // Resposta correta!
-  if (!gameState.completedStages.includes(stage.id)) {
-    gameState.completedStages.push(stage.id);
+  SoundEngine.playSuccessChime();
+  if (!state.completedStages.includes(stage.id)) {
+    state.completedStages.push(stage.id);
   }
 
   feedbackBox.className = "feedback-box success";
@@ -264,43 +495,53 @@ function handleAnswerSubmit() {
   feedbackBox.classList.remove("hidden");
 
   const nextStageId = stage.id + 1;
-  const hasNextStage = CASE_DATA.stages.some((s) => s.id === nextStageId);
+  const hasNextStage = caseData.stages.some((s) => s.id === nextStageId);
 
   if (hasNextStage) {
-    if (!gameState.unlockedStages.includes(nextStageId)) {
-      gameState.unlockedStages.push(nextStageId);
+    if (!state.unlockedStages.includes(nextStageId)) {
+      state.unlockedStages.push(nextStageId);
     }
-    saveProgress();
+    saveData();
     renderEnvelopesBar();
 
-    // Avança automaticamente para o novo envelope após breve leitura
     setTimeout(() => {
-      gameState.currentStage = nextStageId;
-      gameState.hintVisible = false;
+      state.currentStage = nextStageId;
+      state.hintVisible = false;
       renderBoardUI();
-    }, 1800);
+    }, 1700);
   } else {
-    // Última etapa concluída -> Revelação Final
-    saveProgress();
+    state.solved = true;
+    saveData();
     renderEnvelopesBar();
     setTimeout(() => {
       switchScreen("finale");
-    }, 2000);
+    }, 1900);
   }
 }
 
+function resetCurrentCase() {
+  if (!confirm("Deseja reiniciar este caso do zero?")) return;
+  const caseId = appState.activeCaseId;
+  delete appState.casesProgress[caseId];
+  saveData();
+  openCase(caseId);
+}
+
 // ============================================================================
-// MODAIS: DOCUMENTOS E QUADRO DE PISTAS
+// MODAIS DE DOCUMENTOS E QUADRO DE PISTAS
 // ============================================================================
 
 function openDocumentModal(docId) {
-  const doc = CASE_DATA.documents.find((d) => d.id === docId);
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
+  const doc = caseData.documents.find((d) => d.id === docId);
   if (!doc) return;
 
-  gameState.selectedDocId = doc.id;
-  if (!gameState.examinedDocs.includes(doc.id)) {
-    gameState.examinedDocs.push(doc.id);
-    saveProgress();
+  SoundEngine.playPaperSound();
+  state.selectedDocId = doc.id;
+  if (!state.examinedDocs.includes(doc.id)) {
+    state.examinedDocs.push(doc.id);
+    saveData();
   }
 
   document.getElementById("doc-type-badge").textContent = doc.type;
@@ -321,8 +562,9 @@ function openDocumentModal(docId) {
 }
 
 function updateToggleClueButton() {
+  const state = getActiveCaseState();
   const btn = document.getElementById("btn-toggle-clue");
-  const isSaved = gameState.savedClues.includes(gameState.selectedDocId);
+  const isSaved = state.savedClues.includes(state.selectedDocId);
 
   if (isSaved) {
     btn.textContent = "✓ Registrada no Quadro de Pistas (Remover)";
@@ -336,35 +578,40 @@ function updateToggleClueButton() {
 }
 
 function toggleCurrentDocClue() {
-  const id = gameState.selectedDocId;
+  const state = getActiveCaseState();
+  const id = state.selectedDocId;
   if (!id) return;
 
-  const idx = gameState.savedClues.indexOf(id);
+  SoundEngine.playPaperSound();
+  const idx = state.savedClues.indexOf(id);
   if (idx >= 0) {
-    gameState.savedClues.splice(idx, 1);
+    state.savedClues.splice(idx, 1);
   } else {
-    gameState.savedClues.push(id);
+    state.savedClues.push(id);
   }
 
-  saveProgress();
+  saveData();
   updateToggleClueButton();
   updateClueCounter();
 }
 
 function updateClueCounter() {
-  document.getElementById("clue-count").textContent = gameState.savedClues.length;
+  const state = getActiveCaseState();
+  document.getElementById("clue-count").textContent = state.savedClues.length;
 }
 
 function openCluesBoardModal() {
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
   const listEl = document.getElementById("clues-list");
   listEl.innerHTML = "";
 
-  if (gameState.savedClues.length === 0) {
+  if (state.savedClues.length === 0) {
     listEl.innerHTML =
-      "<p>Nenhuma pista registrada ainda. Abra os documentos na mesa e clique em <strong>Registrar no Quadro de Pistas</strong> para organizar suas anotações.</p>";
+      "<p>Nenhuma pista registrada neste caso ainda. Abra os documentos na mesa e clique em <strong>Registrar no Quadro de Pistas</strong>.</p>";
   } else {
-    gameState.savedClues.forEach((docId) => {
-      const doc = CASE_DATA.documents.find((d) => d.id === docId);
+    state.savedClues.forEach((docId) => {
+      const doc = caseData.documents.find((d) => d.id === docId);
       if (!doc) return;
 
       const card = document.createElement("div");
@@ -384,11 +631,13 @@ function openCluesBoardModal() {
 }
 
 function renderFinaleUI() {
-  document.getElementById("finale-story").textContent = CASE_DATA.finaleStory;
+  const caseData = getActiveCaseData();
+  document.getElementById("finale-title").textContent = `Solução: ${caseData.title}`;
+  document.getElementById("finale-story").textContent = caseData.finaleStory;
 
   const recapList = document.getElementById("finale-clues-recap");
   recapList.innerHTML = "";
-  CASE_DATA.finaleRecapPoints.forEach((point) => {
+  caseData.finaleRecapPoints.forEach((point) => {
     const li = document.createElement("li");
     li.textContent = point;
     recapList.appendChild(li);
@@ -400,27 +649,31 @@ function renderFinaleUI() {
 // ============================================================================
 
 function bindUIEvents() {
-  document.getElementById("btn-start").addEventListener("click", () => {
-    gameState = {
-      screen: "board",
-      currentStage: 1,
-      unlockedStages: [1],
-      completedStages: [],
-      examinedDocs: [],
-      savedClues: [],
-      selectedDocId: null,
-      hintVisible: false
-    };
-    switchScreen("board");
-    document.getElementById("modal-summary").classList.remove("hidden");
+  document.getElementById("btn-audio-toggle").addEventListener("click", () => {
+    SoundEngine.toggleMusic();
   });
 
-  document.getElementById("btn-continue").addEventListener("click", () => {
-    loadProgress();
-    switchScreen(gameState.screen === "finale" ? "finale" : "board");
+  // Botão da Tela de Título: inicia a música ambiente e abre os 3 casos
+  document.getElementById("btn-enter-hub").addEventListener("click", () => {
+    SoundEngine.startMusic();
+    SoundEngine.playPaperSound();
+    switchScreen("cases");
+  });
+
+  document.getElementById("btn-back-title").addEventListener("click", () => {
+    switchScreen("intro");
+  });
+
+  document.getElementById("btn-back-cases").addEventListener("click", () => {
+    switchScreen("cases");
+  });
+
+  document.getElementById("btn-finale-all-cases").addEventListener("click", () => {
+    switchScreen("cases");
   });
 
   document.getElementById("btn-summary").addEventListener("click", () => {
+    SoundEngine.playPaperSound();
     document.getElementById("modal-summary").classList.remove("hidden");
   });
 
@@ -431,7 +684,10 @@ function bindUIEvents() {
     document.getElementById("modal-summary").classList.add("hidden");
   });
 
-  document.getElementById("btn-clues").addEventListener("click", openCluesBoardModal);
+  document.getElementById("btn-clues").addEventListener("click", () => {
+    SoundEngine.playPaperSound();
+    openCluesBoardModal();
+  });
   document.getElementById("close-clues-modal").addEventListener("click", () => {
     document.getElementById("modal-clues").classList.add("hidden");
   });
@@ -447,12 +703,13 @@ function bindUIEvents() {
   document.getElementById("btn-submit-answer").addEventListener("click", handleAnswerSubmit);
 
   document.getElementById("btn-hint").addEventListener("click", () => {
-    gameState.hintVisible = !gameState.hintVisible;
-    document.getElementById("hint-box").classList.toggle("hidden", !gameState.hintVisible);
+    const state = getActiveCaseState();
+    state.hintVisible = !state.hintVisible;
+    document.getElementById("hint-box").classList.toggle("hidden", !state.hintVisible);
   });
 
-  document.getElementById("btn-reset").addEventListener("click", resetProgress);
-  document.getElementById("btn-restart-all").addEventListener("click", resetProgress);
+  document.getElementById("btn-reset").addEventListener("click", resetCurrentCase);
+  document.getElementById("btn-restart-all").addEventListener("click", resetCurrentCase);
   document.getElementById("btn-review-board").addEventListener("click", () => {
     switchScreen("board");
   });
@@ -463,9 +720,11 @@ function bindUIEvents() {
 // ============================================================================
 
 function getAvailableDocuments() {
-  // Mostra documentos de todas as etapas já desbloqueadas
-  return CASE_DATA.documents.filter((doc) =>
-    gameState.unlockedStages.includes(doc.stage)
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
+  if (!caseData || !state) return [];
+  return caseData.documents.filter((doc) =>
+    state.unlockedStages.includes(doc.stage)
   );
 }
 
@@ -514,6 +773,7 @@ function initP5IfNeeded() {
     };
 
     p.draw = () => {
+      if (appState.screen !== "board" || !appState.activeCaseId) return;
       drawDeskSurface(p);
       drawEvidenceThreads(p);
       updateHoverState(p);
@@ -521,7 +781,7 @@ function initP5IfNeeded() {
     };
 
     p.mousePressed = () => {
-      // Ignora cliques se algum modal estiver aberto
+      if (appState.screen !== "board") return;
       if (!document.getElementById("modal-document").classList.contains("hidden")) return;
       if (!document.getElementById("modal-clues").classList.contains("hidden")) return;
       if (!document.getElementById("modal-summary").classList.contains("hidden")) return;
@@ -533,6 +793,7 @@ function initP5IfNeeded() {
     };
 
     p.touchStarted = () => {
+      if (appState.screen !== "board") return;
       if (p.touches.length > 0) {
         const t = p.touches[0];
         const clicked = getDocAtPosition(t.x, t.y);
@@ -548,23 +809,21 @@ function initP5IfNeeded() {
 }
 
 function drawDeskSurface(p) {
-  // Fundo de feltro verde-escuro com textura sutil de arquivo
+  const caseData = getActiveCaseData();
   p.background(31, 47, 38);
 
-  // Moldura interna da pasta aberta sobre a mesa
   p.noStroke();
   p.fill(26, 39, 31);
   p.rect(14, 14, p.width - 28, p.height - 28, 8);
 
-  // Aba da pasta no canto superior esquerdo
+  // Aba da pasta com código do caso atual
   p.fill(198, 181, 145);
-  p.rect(24, 10, 190, 26, 6, 6, 0, 0);
+  p.rect(24, 10, 210, 26, 6, 6, 0, 0);
   p.fill(44, 34, 30);
   p.textSize(11);
   p.textAlign(p.LEFT, p.CENTER);
-  p.text(`PASTA: ${CASE_DATA.caseCode}`, 34, 23);
+  p.text(`PASTA: ${caseData ? caseData.caseCode : ""}`, 34, 23);
 
-  // Grade sutil de mesa de perícia
   p.stroke(255, 255, 255, 10);
   p.strokeWeight(1);
   for (let x = 30; x < p.width - 30; x += 40) {
@@ -576,9 +835,10 @@ function drawDeskSurface(p) {
 }
 
 function drawEvidenceThreads(p) {
-  // Fios vermelhos conectando pistas já salvas pelo jogador no Quadro de Pistas
+  const state = getActiveCaseState();
+  if (!state) return;
   const pinnedCards = docCardsVisuals.filter((c) =>
-    gameState.savedClues.includes(c.id)
+    state.savedClues.includes(c.id)
   );
 
   if (pinnedCards.length < 2) return;
@@ -599,7 +859,6 @@ function updateHoverState(p) {
 }
 
 function getDocAtPosition(mx, my) {
-  // Percorre de trás para frente (topo da pilha primeiro)
   for (let i = docCardsVisuals.length - 1; i >= 0; i--) {
     const c = docCardsVisuals[i];
     if (
@@ -615,35 +874,33 @@ function getDocAtPosition(mx, my) {
 }
 
 function drawDocumentCards(p) {
+  const state = getActiveCaseState();
   docCardsVisuals.forEach((card) => {
     const isHovered = hoveredDocId === card.id;
-    const isExamined = gameState.examinedDocs.includes(card.id);
-    const isPinned = gameState.savedClues.includes(card.id);
+    const isExamined = state && state.examinedDocs.includes(card.id);
+    const isPinned = state && state.savedClues.includes(card.id);
 
     p.push();
     p.translate(card.px, card.py);
     p.rotate(isHovered ? 0 : card.angle);
     if (isHovered) p.scale(1.04);
 
-    // Sombra do papel
     p.noStroke();
     p.fill(0, 0, 0, isHovered ? 95 : 65);
     p.rect(-card.w / 2 + 4, -card.h / 2 + 5, card.w, card.h, 3);
 
-    // Cor do papel por estilo de evidência
     if (card.visualStyle === "note") {
-      p.fill(247, 236, 181); // Post-it / bilhete amarelado
+      p.fill(247, 236, 181);
     } else if (card.visualStyle === "photo") {
-      p.fill(235, 232, 224); // Fotografia
+      p.fill(235, 232, 224);
     } else {
-      p.fill(244, 239, 225); // Papel creme padrão
+      p.fill(244, 239, 225);
     }
 
     p.stroke(isHovered ? "#9e2a2b" : "#b8ad94");
     p.strokeWeight(isHovered ? 2.5 : 1);
     p.rect(-card.w / 2, -card.h / 2, card.w, card.h, 3);
 
-    // Faixa superior do tipo de documento
     p.noStroke();
     p.fill(44, 34, 30);
     p.rect(-card.w / 2, -card.h / 2, card.w, 20, 3, 3, 0, 0);
@@ -653,20 +910,17 @@ function drawDocumentCards(p) {
     p.textAlign(p.LEFT, p.CENTER);
     p.text(`${card.id} • ${card.type}`, -card.w / 2 + 7, -card.h / 2 + 10);
 
-    // Título do documento
     p.fill(44, 34, 30);
     p.textSize(11.5);
     p.textAlign(p.LEFT, p.TOP);
     p.text(card.title, -card.w / 2 + 8, -card.h / 2 + 27, card.w - 16, 36);
 
-    // Linhas simulando texto datilografado
     p.stroke(160, 150, 130);
     p.strokeWeight(1.2);
     for (let lineY = 12; lineY <= 30; lineY += 8) {
       p.line(-card.w / 2 + 8, lineY, card.w / 2 - 14, lineY);
     }
 
-    // Status no rodapé do card
     p.noStroke();
     p.textSize(9);
     p.textAlign(p.RIGHT, p.BOTTOM);
@@ -678,7 +932,6 @@ function drawDocumentCards(p) {
       p.text("● NOVO", card.w / 2 - 7, card.h / 2 - 5);
     }
 
-    // Alfinete vermelho se estiver no Quadro de Pistas
     if (isPinned) {
       p.fill(158, 42, 43);
       p.circle(0, -card.h / 2 + 2, 11);
