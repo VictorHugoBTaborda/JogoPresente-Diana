@@ -1,17 +1,18 @@
 /**
  * ============================================================================
- * MOTOR DO JOGO INVESTIGATIVO — VERSÃO AVANÇADA PARA DIANA
- * Inclui: Lupa Forense por documento, Fios Manuais, Prova Documental e Credibilidade
+ * MOTOR DO JOGO INVESTIGATIVO — VERSÃO COMPLETA PARA DIANA
+ * Inclui: Lupa Forense Permanente, Marca-Texto de Palavras-Chave, Fios e Prova
  * ============================================================================
  */
 
-const STORAGE_KEY = "dossie_diana_save_v4";
+const STORAGE_KEY = "dossie_diana_save_v5";
 
 let appState = {
   screen: "intro",
   activeCaseId: null,
   deskTool: "inspect",     // 'inspect' | 'magnifier' | 'thread'
   pendingThreadDocId: null,
+  highlightActive: false,  // Estado do marca-texto no modal aberto
   casesProgress: {}
 };
 
@@ -222,6 +223,7 @@ function getActiveCaseState() {
       completedStages: [],
       examinedDocs: [],
       discoveredSecrets: [],
+      highlightedDocs: [],
       savedClues: [],
       customThreads: [],
       credibility: 3,
@@ -357,9 +359,9 @@ function setDeskTool(toolName) {
 
   const hintEl = document.getElementById("canvas-mode-hint");
   if (toolName === "inspect") {
-    hintEl.textContent = "💡 Modo Examinar: clique em qualquer documento para ler. Use a Lupa Forense para revelar detalhes ocultos!";
+    hintEl.textContent = "💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto. Passe a Lupa Forense uma vez para revelar vestígios ocultos!";
   } else if (toolName === "magnifier") {
-    hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos na mesa para revelar notas ocultas!";
+    hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos na mesa para revelar e salvar os vestígios ocultos permanentemente!";
   } else if (toolName === "thread") {
     hintEl.textContent = "🧵 Modo Conexão: clique no primeiro documento e depois no segundo para ligá-los.";
   }
@@ -595,7 +597,7 @@ function handleAnswerSubmit() {
     updateCredibilityDisplay();
     feedbackBox.className = "feedback-box error";
     feedbackBox.textContent =
-      "Essa hipótese não se sustenta diante das evidências. Use a Lupa Forense e compare os horários antes de tentar novamente.";
+      "Essa hipótese não se sustenta diante das evidências. Abra os depoimentos, use o marca-texto e compare os horários antes de tentar novamente.";
     feedbackBox.classList.remove("hidden");
     handlePenaltyIfNeeded(state);
     saveData();
@@ -654,8 +656,69 @@ function resetCurrentCase() {
 }
 
 // ============================================================================
-// MODAIS DE DOCUMENTOS E QUADRO DE PISTAS
+// MODAIS DE DOCUMENTOS, MARCA-TEXTO E QUADRO DE PISTAS
 // ============================================================================
+
+function formatTextWithHighlights(rawText, keywords, shouldHighlight) {
+  // Escapa HTML básico por segurança
+  let safeHtml = rawText
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  if (!shouldHighlight || !Array.isArray(keywords) || keywords.length === 0) {
+    return safeHtml;
+  }
+
+  // Ordena palavras-chave da maior para a menor para evitar sobreposição parcial
+  const sorted = [...keywords].sort((a, b) => b.length - a.length);
+  sorted.forEach((kw) => {
+    const escapedKw = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`(${escapedKw})`, "gi");
+    safeHtml = safeHtml.replace(regex, '<mark class="clue-highlight">$1</mark>');
+  });
+
+  return safeHtml;
+}
+
+function renderDocumentBodyText(doc) {
+  const state = getActiveCaseState();
+  const isHighlighted = state.highlightedDocs && state.highlightedDocs.includes(doc.id);
+  const bodyEl = document.getElementById("doc-body");
+  bodyEl.innerHTML = formatTextWithHighlights(doc.content, doc.keywords, isHighlighted);
+
+  const btnHighlight = document.getElementById("btn-highlight-keywords");
+  const hintHighlight = document.getElementById("highlight-status-hint");
+
+  if (isHighlighted) {
+    btnHighlight.classList.add("active");
+    btnHighlight.textContent = "🖍️ Remover Grifo";
+    hintHighlight.textContent = "Trechos-chave destacados em amarelo!";
+  } else {
+    btnHighlight.classList.remove("active");
+    btnHighlight.textContent = "🖍️ Grifar Palavras-Chave";
+    hintHighlight.textContent = "Destaca horários, nomes e trechos suspeitos";
+  }
+}
+
+function toggleHighlightCurrentDoc() {
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
+  const doc = caseData.documents.find((d) => d.id === state.selectedDocId);
+  if (!doc) return;
+
+  if (!state.highlightedDocs) state.highlightedDocs = [];
+  const idx = state.highlightedDocs.indexOf(doc.id);
+  if (idx >= 0) {
+    state.highlightedDocs.splice(idx, 1);
+  } else {
+    state.highlightedDocs.push(doc.id);
+  }
+
+  SoundEngine.playPaperSound();
+  saveData();
+  renderDocumentBodyText(doc);
+}
 
 function openDocumentModal(docId) {
   const caseData = getActiveCaseData();
@@ -673,22 +736,33 @@ function openDocumentModal(docId) {
   document.getElementById("doc-type-badge").textContent = doc.type;
   document.getElementById("doc-id-code").textContent = doc.id;
   document.getElementById("doc-title").textContent = doc.title;
-  document.getElementById("doc-body").textContent = doc.content;
+
+  renderDocumentBodyText(doc);
 
   const previewEl = document.getElementById("doc-visual-preview");
   if (doc.previewSketch) {
-    previewEl.textContent = `🔎 Destaque visual: ${doc.previewSketch}`;
+    previewEl.textContent = `📋 Resumo rápido: ${doc.previewSketch}`;
     previewEl.classList.remove("hidden");
   } else {
     previewEl.classList.add("hidden");
   }
 
+  // Vestígio permanente da Lupa Forense
   const secretEl = document.getElementById("doc-secret-note");
-  if (state.discoveredSecrets.includes(doc.id) && doc.secretClue) {
-    secretEl.textContent = `🔍 Detalhe revelado pela Lupa Forense: ${doc.secretClue}`;
-    secretEl.classList.remove("hidden");
+  const secretLockedEl = document.getElementById("doc-secret-locked");
+
+  if (doc.secretClue) {
+    if (state.discoveredSecrets.includes(doc.id)) {
+      secretEl.innerHTML = `🔍 PISTA DA LUPA FORENSE (DESCOBERTA):<br>${doc.secretClue}`;
+      secretEl.classList.remove("hidden");
+      secretLockedEl.classList.add("hidden");
+    } else {
+      secretEl.classList.add("hidden");
+      secretLockedEl.classList.remove("hidden");
+    }
   } else {
     secretEl.classList.add("hidden");
+    secretLockedEl.classList.add("hidden");
   }
 
   updateToggleClueButton();
@@ -731,7 +805,9 @@ function toggleCurrentDocClue() {
 
 function updateClueCounter() {
   const state = getActiveCaseState();
-  document.getElementById("clue-count").textContent = state.savedClues.length;
+  // Conta pistas salvas + segredos descobertos pela lupa
+  const totalItems = new Set([...state.savedClues, ...state.discoveredSecrets]).size;
+  document.getElementById("clue-count").textContent = totalItems;
 }
 
 function openCluesBoardModal() {
@@ -740,13 +816,20 @@ function openCluesBoardModal() {
   const listEl = document.getElementById("clues-list");
   listEl.innerHTML = "";
 
-  if (state.savedClues.length === 0) {
+  const allClueDocIds = Array.from(new Set([...state.savedClues, ...state.discoveredSecrets]));
+
+  if (allClueDocIds.length === 0) {
     listEl.innerHTML =
-      "<p>Nenhuma pista registrada neste caso ainda. Abra os documentos na mesa e clique em <strong>Registrar no Quadro de Pistas</strong>.</p>";
+      "<p>Nenhuma pista registrada neste caso ainda. Abra os documentos na mesa ou passe a <strong>Lupa Forense</strong> sobre eles para coletar vestígios automaticamente!</p>";
   } else {
-    state.savedClues.forEach((docId) => {
+    allClueDocIds.forEach((docId) => {
       const doc = caseData.documents.find((d) => d.id === docId);
       if (!doc) return;
+
+      const hasSecret = state.discoveredSecrets.includes(doc.id) && doc.secretClue;
+      const secretHtml = hasSecret
+        ? `<div class="clue-card-secret">🔍 <strong>Vestígio da Lupa:</strong> ${doc.secretClue}</div>`
+        : "";
 
       const card = document.createElement("div");
       card.className = "clue-card";
@@ -756,6 +839,7 @@ function openCluesBoardModal() {
           <span>${doc.type}</span>
         </div>
         <p>${doc.clueSummary}</p>
+        ${secretHtml}
       `;
       listEl.appendChild(card);
     });
@@ -834,6 +918,7 @@ function bindUIEvents() {
     document.getElementById("modal-document").classList.add("hidden");
   });
 
+  document.getElementById("btn-highlight-keywords").addEventListener("click", toggleHighlightCurrentDoc);
   document.getElementById("btn-toggle-clue").addEventListener("click", toggleCurrentDocClue);
   document.getElementById("btn-submit-answer").addEventListener("click", handleAnswerSubmit);
 
@@ -867,8 +952,8 @@ function rebuildCanvasDocuments() {
   const w = p5Instance.width;
   const h = p5Instance.height;
 
-  const cardW = Math.max(130, Math.min(180, w * 0.21));
-  const cardH = cardW * 0.72;
+  const cardW = Math.max(135, Math.min(188, w * 0.22));
+  const cardH = cardW * 0.75;
 
   docCardsVisuals = docs.map((doc) => ({
     ...doc,
@@ -889,7 +974,7 @@ function initP5IfNeeded() {
     p.setup = () => {
       const container = document.getElementById("p5-canvas-container");
       const width = container.clientWidth || 760;
-      const height = Math.max(450, Math.round(width * 0.68));
+      const height = Math.max(460, Math.round(width * 0.68));
       const canvas = p.createCanvas(width, height);
       canvas.parent("p5-canvas-container");
       p.textFont("Courier Prime");
@@ -900,7 +985,7 @@ function initP5IfNeeded() {
       const container = document.getElementById("p5-canvas-container");
       if (!container || container.clientWidth === 0) return;
       const width = container.clientWidth;
-      const height = Math.max(450, Math.round(width * 0.68));
+      const height = Math.max(460, Math.round(width * 0.68));
       p.resizeCanvas(width, height);
       rebuildCanvasDocuments();
     };
@@ -932,6 +1017,7 @@ function initP5IfNeeded() {
         handleManualThreadClick(clicked.id);
       } else if (appState.deskTool === "magnifier") {
         revealSecretWithMagnifier(clicked);
+        openDocumentModal(clicked.id);
       }
     };
 
@@ -981,6 +1067,7 @@ function revealSecretWithMagnifier(docCard) {
   if (!state.discoveredSecrets.includes(docCard.id) && docCard.secretClue) {
     state.discoveredSecrets.push(docCard.id);
     SoundEngine.playSuccessChime();
+    updateClueCounter();
     saveData();
   }
 }
@@ -1084,8 +1171,14 @@ function drawDocumentCards(p) {
       p.fill(244, 239, 225);
     }
 
-    p.stroke(isHovered ? "#9e2a2b" : "#b8ad94");
-    p.strokeWeight(isHovered ? 2.5 : 1);
+    // Borda dourada mais forte se já teve pista revelada pela Lupa Forense
+    if (hasSecretFound) {
+      p.stroke("#d49b1e");
+      p.strokeWeight(2.5);
+    } else {
+      p.stroke(isHovered ? "#9e2a2b" : "#b8ad94");
+      p.strokeWeight(isHovered ? 2.5 : 1);
+    }
     p.rect(-card.w / 2, -card.h / 2, card.w, card.h, 3);
 
     p.noStroke();
@@ -1100,22 +1193,27 @@ function drawDocumentCards(p) {
     p.fill(44, 34, 30);
     p.textSize(11);
     p.textAlign(p.LEFT, p.TOP);
-    p.text(card.title, -card.w / 2 + 8, -card.h / 2 + 26, card.w - 16, 36);
+    p.text(card.title, -card.w / 2 + 8, -card.h / 2 + 25, card.w - 16, 34);
 
-    p.stroke(160, 150, 130);
-    p.strokeWeight(1.2);
-    for (let lineY = 12; lineY <= 28; lineY += 8) {
-      p.line(-card.w / 2 + 8, lineY, card.w / 2 - 14, lineY);
+    // Se a lupa já revelou o segredo, mostra uma faixa dourada permanente no cartão!
+    if (hasSecretFound) {
+      p.noStroke();
+      p.fill(255, 240, 175);
+      p.rect(-card.w / 2 + 6, 4, card.w - 12, 22, 3);
+      p.fill(110, 72, 5);
+      p.textSize(8.5);
+      p.textAlign(p.LEFT, p.CENTER);
+      p.text("🔍 VESTÍGIO REVELADO!", -card.w / 2 + 10, 15);
+    } else {
+      p.stroke(160, 150, 130);
+      p.strokeWeight(1.2);
+      for (let lineY = 10; lineY <= 26; lineY += 8) {
+        p.line(-card.w / 2 + 8, lineY, card.w / 2 - 14, lineY);
+      }
     }
 
     p.noStroke();
     p.textSize(8.5);
-    p.textAlign(p.LEFT, p.BOTTOM);
-    if (hasSecretFound) {
-      p.fill(176, 137, 56);
-      p.text("🔍 DETALHE", -card.w / 2 + 7, card.h / 2 - 5);
-    }
-
     p.textAlign(p.RIGHT, p.BOTTOM);
     if (isExamined) {
       p.fill(36, 92, 54);
@@ -1151,11 +1249,11 @@ function drawMagnifierLens(p) {
 
   const hoveredCard = docCardsVisuals.find((c) => c.id === hoveredDocId);
   if (hoveredCard && hoveredCard.secretClue) {
-    const label = `🔍 ${hoveredCard.secretClue}`;
-    p.fill(28, 22, 18, 240);
+    const label = `🔍 SALVO NO DOSSIÊ: ${hoveredCard.secretClue}`;
+    p.fill(28, 22, 18, 245);
     p.stroke(227, 190, 107);
-    p.strokeWeight(1);
-    const boxW = Math.min(p.width - 20, Math.max(220, p.textWidth(label) + 22));
+    p.strokeWeight(1.5);
+    const boxW = Math.min(p.width - 20, Math.max(240, p.textWidth(label) + 24));
     const boxX = Math.min(p.width - boxW - 10, Math.max(10, p.mouseX - boxW / 2));
     const boxY = Math.max(40, p.mouseY - 64);
     p.rect(boxX, boxY, boxW, 28, 4);

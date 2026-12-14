@@ -26,12 +26,12 @@
       </div>
 
       <h1 class="main-game-title" id="intro-main-title">Dossiê: Rastros no Silêncio</h1>
-      <p class="subtitle-tagline">Use a lupa, conecte evidências e prove suas deduções.</p>
+      <p class="subtitle-tagline">Use a lupa, grife trechos importantes, conecte evidências e prove suas deduções.</p>
       
       <div class="dedication-card">
         <p class="dedication-to">Preparado especialmente para <strong id="intro-friend-name">Diana</strong>,</p>
         <p id="intro-dedication-text">
-          Este arquivo reúne três desaparecimentos misteriosos. Aqui não basta adivinhar: você precisará apresentar a prova documental para cada conclusão.
+          Diana, preparei estes três dossiês especialmente para você. Cada pasta guarda um desaparecimento cheio de detalhes ocultos, horários cruzados e falsas pistas.
         </p>
       </div>
 
@@ -50,7 +50,7 @@
         <div>
           <span class="badge-confidential">SELEÇÃO DE EXPEDIENTE</span>
           <h2>Escolha um Caso para Investigar</h2>
-          <p class="hub-subtitle">Cada pasta possui documentos, marcas ocultas e deduções independentes.</p>
+          <p class="hub-subtitle">Cada pasta possui depoimentos detalhados, marcas ocultas e deduções independentes.</p>
         </div>
         <button id="btn-back-title" class="btn-secondary">← Tela Inicial</button>
       </header>
@@ -84,10 +84,10 @@
       <div class="canvas-wrapper">
         <!-- Barra de Ferramentas da Mesa -->
         <div class="desk-tools-bar">
-          <button id="btn-tool-inspect" class="tool-btn active" title="Clique nos documentos para abrir">
+          <button id="btn-tool-inspect" class="tool-btn active" title="Clique nos documentos para abrir e grifar">
             👆 Examinar Papel
           </button>
-          <button id="btn-tool-magnifier" class="tool-btn" title="Passe sobre os papéis para revelar detalhes ocultos">
+          <button id="btn-tool-magnifier" class="tool-btn" title="Passe uma vez sobre os papéis para revelar e fixar detalhes ocultos">
             🔍 Lupa Forense
           </button>
           <button id="btn-tool-thread" class="tool-btn" title="Clique em dois papéis para ligar com fio vermelho">
@@ -100,7 +100,7 @@
 
         <div id="p5-canvas-container"></div>
         <p class="canvas-hint" id="canvas-mode-hint">
-          💡 Modo Examinar: clique em qualquer documento para ler. Experimente a Lupa Forense para achar detalhes ocultos!
+          💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto. Passe a Lupa Forense uma vez para revelar vestígios ocultos!
         </p>
       </div>
 
@@ -125,7 +125,6 @@
             <input type="text" id="text-answer-input" placeholder="Digite aqui..." />
           </div>
 
-          <!-- Segunda Camada: Exigência de Prova Documental -->
           <div class="proof-selector-box">
             <label for="proof-doc-select">
               📎 <strong>2. Anexe a Prova Principal</strong> (qual documento comprova isso?):
@@ -148,7 +147,7 @@
     </div>
   </main>
 
-  <!-- MODAL: VISUALIZADOR DE DOCUMENTO -->
+  <!-- MODAL: VISUALIZADOR DE DOCUMENTO COM MARCA-TEXTO -->
   <div id="modal-document" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-content paper-sheet">
       <button class="modal-close" id="close-doc-modal" aria-label="Fechar">✕</button>
@@ -157,8 +156,22 @@
         <span id="doc-id-code" class="doc-code">DOC-01</span>
       </div>
       <h2 id="doc-title">Título do Documento</h2>
-      <div id="doc-visual-preview" class="doc-visual-preview hidden"></div>
+
+      <!-- Barra de Ação Rápida dentro do Documento -->
+      <div class="doc-toolbar">
+        <button id="btn-highlight-keywords" class="btn-highlighter">
+          🖍️ Grifar Palavras-Chave
+        </button>
+        <span id="highlight-status-hint" class="highlight-hint">Destaca horários, nomes e trechos suspeitos</span>
+      </div>
+
+      <!-- Vestígio encontrado pela Lupa Forense (fica salvo permanentemente aqui!) -->
       <div id="doc-secret-note" class="doc-secret-note hidden"></div>
+      <div id="doc-secret-locked" class="doc-secret-locked hidden">
+        🔒 <em>Este documento possui um vestígio oculto. Ative a <strong>🔍 Lupa Forense</strong> na mesa e passe sobre ele para revelar!</em>
+      </div>
+
+      <div id="doc-visual-preview" class="doc-visual-preview hidden"></div>
       <div id="doc-body" class="doc-body"></div>
       
       <div class="doc-footer">
@@ -173,7 +186,7 @@
     <div class="modal-content corkboard-sheet">
       <button class="modal-close" id="close-clues-modal" aria-label="Fechar">✕</button>
       <h2>Quadro de Pistas Coletadas</h2>
-      <p class="modal-subtitle">Evidências destacadas neste caso e o que elas sugerem.</p>
+      <p class="modal-subtitle">Evidências destacadas e vestígios revelados pela Lupa Forense neste caso.</p>
       <div id="clues-list" class="clues-list"></div>
     </div>
   </div>

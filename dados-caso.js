@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * COLEÇÃO DE CASOS DE DESAPARECIMENTO — PRESENTE PARA DIANA
- * 3 Casos Completos e Mais Longos (Fácil, Médio e Difícil)
+ * Inclui depoimentos expandidos, palavras-chave para grifar e segredos da Lupa
  * ============================================================================
  */
 
@@ -10,11 +10,11 @@ const GAME_COLLECTION = {
   seriesCode: "ARQUIVO DE DESAPARECIMENTOS • EDIÇÃO ESPECIAL",
   mainTitle: "Dossiê: Rastros no Silêncio",
   dedicationText:
-    "Diana, preparei estes três dossiês especialmente para você. Cada pasta guarda um desaparecimento cheio de detalhes ocultos, horários cruzados e falsas pistas. Use a Lupa Forense, conecte as evidências e prove cada dedução!",
+    "Diana, preparei estes três dossiês especialmente para você. Cada pasta guarda um desaparecimento cheio de depoimentos detalhados, horários cruzados e vestígios ocultos. Use a Lupa Forense, grife os trechos importantes e prove cada dedução!",
 
   cases: [
     // ========================================================================
-    // CASO 1: FÁCIL (3 Etapas, 8 Documentos)
+    // CASO 1: FÁCIL (3 Etapas, 7 Documentos)
     // ========================================================================
     {
       id: "caso-facil",
@@ -26,7 +26,7 @@ const GAME_COLLECTION = {
       shortDescription:
         "O astrônomo Dr. Henrique Bastos desaparece de uma cúpula trancada por dentro durante uma chuva de meteoros, levando apenas um detector portátil.",
       finaleMessage:
-        "Excelente começo, Diana! Você usou a lupa, ligou os rastros da torre e descobriu para onde o Dr. Henrique correu. Agora os próximos casos exigem ainda mais atenção!",
+        "Excelente começo, Diana! Você usou a lupa, grifou os horários certos e descobriu para onde o Dr. Henrique correu. Agora os próximos casos exigem ainda mais atenção!",
       initialSummaryTitle: "Ocorrência: Desaparecimento do Dr. Henrique Bastos",
       initialSummaryText:
         "Local: Observatório Astronômico Pico Alto.\n" +
@@ -100,12 +100,13 @@ const GAME_COLLECTION = {
           angle: -0.07,
           clueSummary: "A cúpula tem uma escotilha interna de manutenção que desce direto ao porão.",
           previewSketch: "Cúpula -> Duto Vertical -> Porão (Saída Externa).",
-          secretClue: "Manchas de graxa e marca de bota nº 41 nos degraus do duto!",
+          secretClue: "Manchas de graxa fresca e marca de bota nº 41 nos degraus internos do duto!",
+          keywords: ["ferrolho manual", "escotilha metálica", "escada de manutenção", "porão"],
           content:
-            "ARQUITETURA DO OBSERVATÓRIO PICO ALTO\n" +
-            "1. A porta principal da cúpula possui apenas ferrolho manual pelo lado de dentro.\n" +
-            "2. Ao lado do painel elétrico existe uma escotilha metálica que dá acesso à escada de manutenção até o porão.\n" +
-            "3. A porta do porão abre por dentro e trava automaticamente ao bater."
+            "MEMORIAL DESCRITIVO — OBSERVATÓRIO PICO ALTO\n\n" +
+            "1. A porta principal da cúpula superior é blindada contra vento e possui apenas ferrolho manual pelo lado de dentro, sem fechadura externa.\n" +
+            "2. Ao lado do painel de controle do telescópio existe uma escotilha metálica discreta que dá acesso direto à escada de manutenção interna até o porão.\n" +
+            "3. A porta de serviço do porão abre livremente por dentro e trava automaticamente por mola assim que é fechada."
         },
         {
           id: "DOC-02",
@@ -118,11 +119,13 @@ const GAME_COLLECTION = {
           angle: 0.05,
           clueSummary: "Pegadas de bota foram vistas saindo da porta do porão às 01h10 rumo à estrada.",
           previewSketch: "01h10 — Porta do porão encostada | Pegadas rumo ao sul.",
-          secretClue: "As pegadas são profundas — indicam alguém carregando uma maleta pesada.",
+          secretClue: "As pegadas são fundas — indicam alguém carregando uma maleta pesada.",
+          keywords: ["01h10", "pegadas frescas", "porta do porão", "trilha da rodoviária"],
           content:
-            "LIVRO DE RONDA — MADRUGADA\n" +
-            "00h30 — Portaria principal trancada. Nenhum veículo entrou.\n" +
-            "01h10 — Ronda nos fundos: notei pegadas frescas saindo da porta do porão em direção à trilha da rodoviária."
+            "LIVRO DE OCORRÊNCIAS DA VIGILÂNCIA — TURNO DA MADRUGADA\n" +
+            "Responsável: Antenor Silva\n\n" +
+            "00h30 — Verifiquei o portão principal e a guarita. Tudo trancado, nenhum carro entrou ou saiu.\n" +
+            "01h10 — Ao fazer a ronda pela trilha dos fundos da torre, notei que a porta do porão estava encostada e havia pegadas frescas na terra úmida seguindo em direção à trilha da rodoviária. Achei que fosse algum animal e apenas encostei a tranca."
         },
         {
           id: "DOC-03",
@@ -135,10 +138,12 @@ const GAME_COLLECTION = {
           angle: 0.10,
           clueSummary: "Clara subiu às 02h15 e encontrou a xícara vazia e a porta trancada por dentro.",
           previewSketch: "Clara tentou abrir a porta às 02h15 sem sucesso.",
-          secretClue: "O computador da cúpula teve a última tecla pressionada às 00h48.",
+          secretClue: "O teclado do computador da cúpula teve a última tecla pressionada às 00h48.",
+          keywords: ["23h00", "02h15", "trancada por dentro", "casaco de frio"],
           content:
-            "DEPOIMENTO DE CLARA VASQUES\n" +
-            "'Deixei o Dr. Henrique na cúpula às 23h00. Ele pediu para não ser interrompido. Quando subi às 02h15, bati várias vezes e precisei chamar o vigia com a chave mestra.'"
+            "DEPOIMENTO DE CLARA VASQUES (Assistente de Pesquisa)\n\n" +
+            "'Acompanhei o Dr. Henrique até a cúpula às 23h00 para calibrar as lentes. Ele parecia muito agitado com alguns cálculos recentes e pediu para ficar sozinho durante a madrugada.\n" +
+            "Quando subi às 02h15 levando uma garrafa de café quente, bati várias vezes e ninguém respondeu. Chamei o Seu Antenor para abrir a porta que estava trancada por dentro. O telescópio ainda girava, mas o casaco de frio e a mochila do doutor tinham sumido.'"
         },
         {
           id: "DOC-04",
@@ -151,10 +156,12 @@ const GAME_COLLECTION = {
           angle: 0.06,
           clueSummary: "Bilhete de Henrique para Bruno pedindo sigilo por 24 horas.",
           previewSketch: "Bilhete: 'Bruno, cubra minha saída por 10 minutos. Explico amanhã!'",
-          secretClue: "Assinado com as iniciais H.B. às 00h55.",
+          secretClue: "Assinado às 00h55 com a caneta tinteiro do Dr. Henrique.",
+          keywords: ["descoberta da minha vida", "câmera do pátio", "10 minutos", "01h05"],
           content:
-            "BILHETE DEIXADO SOBRE O TRANSMISSOR\n\n" +
-            "'Bruno, acabei de fazer a descoberta da minha vida. Preciso sair sem que o diretor saiba ainda. Segure a câmera do pátio por 10 minutos a partir das 01h05. Volto amanhã à noite!'"
+            "BILHETE DEIXADO SOBRE O TRANSMISSOR DE RÁDIO\n\n" +
+            "'Bruno, acabei de fazer a descoberta da minha vida e não posso perder um segundo sequer. Preciso sair agora sem que o diretor do instituto saiba ainda.\n" +
+            "Por favor, segure a câmera do pátio por 10 minutos a partir das 01h05 para eu passar pelos fundos. Amanhã à noite te explico tudo. — H.B.'"
         },
         {
           id: "DOC-05",
@@ -167,12 +174,13 @@ const GAME_COLLECTION = {
           angle: -0.06,
           clueSummary: "O usuário 'bruno.tec' colocou a câmera do pátio em modo manutenção às 01h05.",
           previewSketch: "01h05–01h15: CAM-03 (Pátio Fundos) — Modo Manutenção (ID: bruno.tec).",
-          secretClue: "Nenhuma falha elétrica ocorreu; foi comando manual no terminal.",
+          secretClue: "Nenhuma queda de energia ocorreu; foi comando manual no terminal.",
+          keywords: ["bruno.tec", "01h05:10", "CAM-03", "pausada manualmente"],
           content:
-            "AUDITORIA DO SERVIDOR DE VÍDEO\n" +
+            "AUDITORIA AUTOMÁTICA DO SERVIDOR DE VÍDEO\n\n" +
             "01h04:58 — Login realizado no terminal da sala de rádio (Usuário: bruno.tec).\n" +
-            "01h05:10 — CAM-03 (Saída do Porão) pausada manualmente.\n" +
-            "01h15:00 — Gravação retomada."
+            "01h05:10 — Câmera CAM-03 (Corredor Externo / Saída do Porão) pausada manualmente em modo de teste.\n" +
+            "01h15:00 — Gravação da CAM-03 retomada normalmente."
         },
         {
           id: "DOC-06",
@@ -186,10 +194,11 @@ const GAME_COLLECTION = {
           clueSummary: "Coordenadas apontam queda de meteorito na Praia Norte — Ilha do Mel.",
           previewSketch: "Impacto confirmado: 25°30'S 48°19'W (Ilha do Mel).",
           secretClue: "Anotação na margem: 'Levar detector magnético e sacos térmicos'.",
+          keywords: ["00h42", "Órbita confirmada", "Praia Norte", "Ilha do Mel"],
           content:
-            "CADERNO DE OBSERVAÇÃO (PÁGINA FINAL)\n\n" +
-            "'00h42 — Órbita confirmada! O fragmento metálico resistiu à entrada atmosférica e vai cair na Praia Norte, na Ilha do Mel.\n" +
-            "Se eu esperar o relatório oficial amanhã, caçadores de relíquias vão invadir a praia antes da equipe científica. Estou indo para lá agora!'"
+            "CADERNO DE OBSERVAÇÃO DO DR. HENRIQUE (PÁGINA FINAL)\n\n" +
+            "'00h42 — Órbita confirmada! O fragmento metálico de alta densidade resistiu à entrada atmosférica e vai tocar o solo na faixa de areia da Praia Norte, na Ilha do Mel.\n" +
+            "Se eu esperar o relatório oficial amanhã, caçadores de relíquias vão invadir a ilha antes da nossa equipe científica. Estou pegando meu detector portátil e indo para lá agora mesmo!'"
         },
         {
           id: "DOC-07",
@@ -202,11 +211,12 @@ const GAME_COLLECTION = {
           angle: 0.08,
           clueSummary: "Táxi das 01h25 levou um passageiro com detector de metais até o embarque da balsa.",
           previewSketch: "Corrida 01h25 — Destino: Terminal de Embarque Litoral.",
-          secretClue: "Passagem emitida para travessia das 02h30 rumo à Ilha do Mel.",
+          secretClue: "Passagem emitida para a travessia das 02h30 rumo à Ilha do Mel.",
+          keywords: ["01h25", "maleta de metal", "terminal de embarque", "Ilha do Mel"],
           content:
-            "COOPERATIVA DE TÁXI SERRA\n" +
-            "Horário: 01h25\n" +
-            "Relato do motorista: 'Levei um senhor apressado carregando uma maleta de metal até o terminal de embarque para a Ilha do Mel.'"
+            "COOPERATIVA DE TÁXI SERRA — REGISTRO DE CORRIDA\n" +
+            "Horário de embarque: 01h25 (Ponto da Rodoviária)\n\n" +
+            "Depoimento do motorista: 'Levei um senhor muito apressado usando casaco escuro e carregando uma maleta de metal até o terminal de embarque das barcas para a Ilha do Mel. Ele pagou em dinheiro e correu para o guichê.'"
         }
       ],
 
@@ -221,7 +231,7 @@ const GAME_COLLECTION = {
     },
 
     // ========================================================================
-    // CASO 2: MÉDIO (3 Etapas, 9 Documentos)
+    // CASO 2: MÉDIO (3 Etapas, 8 Documentos)
     // ========================================================================
     {
       id: "caso-medio",
@@ -307,12 +317,13 @@ const GAME_COLLECTION = {
           angle: -0.08,
           clueSummary: "Vestido azul e bolsa ficaram no camarim, mas sumiu um macacão da equipe técnica.",
           previewSketch: "No local: Vestido azul e celular | Ausente: 01 macacão cinza + boné.",
-          secretClue: "Havia grampos de cabelo caídos atrás do biombo.",
+          secretClue: "Havia grampos de cabelo e um lenço de demaquilante caídos atrás do biombo.",
+          keywords: ["21h25", "Vestido azul", "macacão cinza", "boné da equipe técnica", "sumiram"],
           content:
-            "INSPEÇÃO DO CAMARIM 01 — 21h25\n" +
-            "• Vestido azul de apresentação pendurado no cabide.\n" +
-            "• Bolsa pessoal com documentos e celular sobre a penteadeira.\n" +
-            "• Nota da camareira: 'Havia um macacão cinza e um boné da equipe técnica aqui às 20h55, mas sumiram.'"
+            "RELATÓRIO DE INSPEÇÃO — CAMARIM PRINCIPAL 01 (21h25)\n\n" +
+            "• O vestido azul de gala usado no primeiro ato estava pendurado cuidadosamente no cabide.\n" +
+            "• A bolsa pessoal, documentos, carteira e celular continuavam sobre a penteadeira.\n" +
+            "• Depoimento da camareira: 'Quando entrei às 20h55 para organizar as toalhas, havia um macacão cinza e um boné da equipe técnica dobrados atrás do biombo, mas agora sumiram.'"
         },
         {
           id: "DOC-02",
@@ -325,27 +336,29 @@ const GAME_COLLECTION = {
           angle: 0.05,
           clueSummary: "Entraram 5 técnicos da equipe de cenário, mas 6 pessoas saíram de boné às 21h08.",
           previewSketch: "19h00: Entrada 5 técnicos | 21h08: Saída 6 pessoas com boné.",
-          secretClue: "A sexta pessoa usava sapatilhas pretas em vez de botas de trabalho!",
+          secretClue: "A sexta pessoa era mais baixa e usava sapatilhas pretas em vez de botas!",
+          keywords: ["19h00", "5 integrantes", "21h08", "6 pessoas", "boné abaixado"],
           content:
-            "REGISTRO DA DOCA DE CARGA\n" +
-            "19h00 — Entrada: Equipe Cenário Norte (5 integrantes identificados).\n" +
-            "21h08 — Saída: 6 pessoas usando macacão cinza e boné abaixado empurrando baús vazios para a van externa."
+            "LIVRO DE CONTROLE — DOCA DE CARGA E DESCARGA\n\n" +
+            "19h00 — Entrada: Equipe Cenário Norte (5 integrantes identificados com crachá).\n" +
+            "21h08 — Saída: 6 pessoas vestindo macacão cinza e boné abaixado empurrando baús vazios de instrumentos para a van estacionada na rua lateral."
         },
         {
           id: "DOC-03",
           stage: 1,
           type: "NOTA DE IMPRENSA",
-          title: "Álibi do Empresário Marcos",
+          title: "Depoimento do Empresário Marcos",
           visualStyle: "note",
           xRatio: 0.80,
           yRatio: 0.32,
           angle: 0.10,
           clueSummary: "Marcos estava dando entrevista ao vivo no saguão às 21h10.",
           previewSketch: "Entrevista no saguão principal durante todo o intervalo.",
-          secretClue: "Gravação da TV confirma presença de Marcos no saguão.",
+          secretClue: "Gravação da emissora confirma presença contínua de Marcos no saguão.",
+          keywords: ["21h02", "21h18", "entrevista ao vivo", "saguão principal"],
           content:
-            "REGISTRO DO SAGUÃO PRINCIPAL\n" +
-            "Das 21h02 às 21h18, o empresário Marcos concedeu entrevista ao vivo para a imprensa cultural sobre a turnê de Helena."
+            "DEPOIMENTO DE MARCOS ANTUNES (Empresário)\n\n" +
+            "'Eu jamais permitiria que Helena abandonasse um concerto com ingressos esgotados! Durante todo o intervalo, das 21h02 às 21h18, eu estava no saguão principal dando entrevista ao vivo para a televisão sobre a nossa turnê europeia.'"
         },
         {
           id: "DOC-04",
@@ -358,10 +371,11 @@ const GAME_COLLECTION = {
           angle: 0.06,
           clueSummary: "Júlia afirma que não voltou ao Camarim 01 após as 20h15.",
           previewSketch: "Depoimento: Júlia Mendes (Maquiadora).",
-          secretClue: "Júlia parecia nervosa e olhava o relógio repetidamente.",
+          secretClue: "Júlia hesitou ao responder onde esteve entre 20h50 e 21h00.",
+          keywords: ["Júlia Mendes", "20h15", "camarim coletivo", "não voltei mais"],
           content:
-            "DEPOIMENTO DE JÚLIA MENDES\n" +
-            "'Retoquei a maquiagem da Helena antes do primeiro ato às 20h15. Depois disso subi para o camarim coletivo e não voltei mais ao Camarim 01.'"
+            "DEPOIMENTO DE JÚLIA MENDES (Maquiadora)\n\n" +
+            "'Terminei de preparar o cabelo e a maquiagem da Helena antes do primeiro ato, por volta das 20h15. Assim que o concerto começou, subi para o camarim coletivo no segundo andar para ajudar os violinistas e não voltei mais ao Camarim 01 durante a noite.'"
         },
         {
           id: "DOC-05",
@@ -374,12 +388,14 @@ const GAME_COLLECTION = {
           angle: -0.07,
           clueSummary: "Júlia retirou um macacão cinza tamanho P e um boné às 20h55.",
           previewSketch: "Almoxarifado — 20h55 — 01 Macacão Tam. P — Assinado: Júlia M.",
-          secretClue: "Assinatura conferida com o crachá de Júlia Mendes.",
+          secretClue: "Assinatura conferida com o crachá funcional de Júlia Mendes.",
+          keywords: ["20h55", "Macacão Cinza", "Tam. P", "Júlia Mendes"],
           content:
-            "CONTROLE DO ALMOXARIFADO DO TEATRO\n" +
-            "Hora: 20h55\n" +
-            "Item retirado: 01 Macacão Cinza (Tam. P) + 01 Boné\n" +
-            "Responsável pela assinatura: Júlia Mendes."
+            "CONTROLE DE EMPRÉSTIMO — ALMOXARIFADO DO TEATRO\n\n" +
+            "Data: Sábado | Horário: 20h55\n" +
+            "Material retirado: 01 Macacão Cinza da equipe técnica (Tam. P) + 01 Boné escuro\n" +
+            "Justificativa anotada: 'Ajuste de figurino de última hora'\n" +
+            "Assinatura do solicitante: Júlia Mendes."
         },
         {
           id: "DOC-06",
@@ -392,11 +408,12 @@ const GAME_COLLECTION = {
           angle: -0.04,
           clueSummary: "Mensagem de Júlia às 20h58 avisando que deixou o uniforme atrás do biombo.",
           previewSketch: "SMS 20h58 (Júlia): 'Deixei a roupa atrás do biombo. Boa viagem!'",
-          secretClue: "Mensagem apagada da tela inicial, mas visível nas notificações.",
+          secretClue: "Mensagem apagada da caixa de entrada, recuperada no histórico.",
+          keywords: ["20h58", "Júlia", "atrás do biombo", "21h08", "Boa viagem"],
           content:
-            "MENSAGEM RECEBIDA (20h58)\n" +
-            "Remetente: Júlia (Maquiadora)\n" +
-            "Texto: 'Deixei o macacão e o boné atrás do biombo do seu camarim. A equipe sai às 21h08. Boa viagem!'"
+            "REGISTRO DE MENSAGEM — CELULAR DE HELENA\n\n" +
+            "Horário: 20h58 | Remetente: Júlia (Maquiadora)\n" +
+            "Conteúdo: 'Deixei o macacão e o boné dobrados atrás do biombo do seu camarim. A equipe de cenário sai pela doca às 21h08. Vai dar tudo certo, boa viagem!'"
         },
         {
           id: "DOC-07",
@@ -409,11 +426,12 @@ const GAME_COLLECTION = {
           angle: -0.10,
           clueSummary: "Carta de Gabriel, irmão de Helena, pedindo para vê-la no porto antes de embarcar.",
           previewSketch: "Carta manuscrita: 'Helena, sou eu, Gabriel. Meu navio zarpa à meia-noite...'",
-          secretClue: "Carimbo postal do Porto de Paranaguá datado de hoje.",
+          secretClue: "Carimbo postal emitido no Porto de Paranaguá na manhã de sábado.",
+          keywords: ["dez anos", "navio humanitário", "Porto de Paranaguá", "meia-noite", "Pier 03", "Gabriel"],
           content:
-            "CARTA ENCONTRADA ENTRE AS FOLHAS DE CHOPIN\n\n" +
-            "'Querida irmã, sei que dez anos sem notícias é tempo demais. Estou trabalhando como médico em um navio humanitário que atracou hoje no Porto de Paranaguá e zarpa à meia-noite.\n" +
-            "Se quiser me dar um abraço antes da partida, estarei no Pier 03 até as 23h45. — Gabriel.'"
+            "CARTA MANUSCRITA ENCONTRADA ENTRE AS FOLHAS DE CHOPIN\n\n" +
+            "'Querida irmã, sei que dez anos sem notícias é tempo demais, mas nunca deixei de acompanhar suas apresentações pelos jornais. Estou trabalhando como médico voluntário em um navio humanitário que atracou hoje no Porto de Paranaguá e zarpa à meia-noite.\n" +
+            "Se ainda quiser me perdoar e me dar um abraço antes da partida, estarei esperando no Pier 03 até as 23h45. — Com carinho, Gabriel.'"
         },
         {
           id: "DOC-08",
@@ -426,11 +444,13 @@ const GAME_COLLECTION = {
           angle: 0.08,
           clueSummary: "Passagem executiva para Paranaguá às 21h30.",
           previewSketch: "Viação Litoral — Saída 21h30 — Destino: Terminal Portuário.",
-          secretClue: "Comprada no cartão corporativo de Júlia Mendes.",
+          secretClue: "Bilhete comprado no cartão pessoal de Júlia Mendes.",
+          keywords: ["21h30", "Rodoviária Central", "Porto de Paranaguá", "23h10"],
           content:
-            "VIAÇÃO LITORAL EXPRESS\n" +
-            "Embarque: 21h30 (Rodoviária Central, a 5 min do teatro)\n" +
-            "Destino: Porto de Paranaguá (Chegada prevista: 23h10)."
+            "VIAÇÃO LITORAL EXPRESS — COMPROVANTE DE EMBARQUE\n\n" +
+            "Horário de saída: 21h30 (Rodoviária Central, a 5 minutos do Teatro)\n" +
+            "Destino: Terminal Portuário de Paranaguá\n" +
+            "Chegada prevista: 23h10."
         }
       ],
 
@@ -550,10 +570,11 @@ const GAME_COLLECTION = {
           clueSummary: "O bote a remo da Enseada Sul sumiu e há marcas de arrasto na areia molhada.",
           previewSketch: "Casa de Barcos Sul: Cadeado aberto | Bote nº 02 ausente.",
           secretClue: "Dois pares de pegadas embarcaram no bote: um masculino e um feminino.",
+          keywords: ["cais principal", "guarita", "Enseada Sul", "bote a remo desapareceu", "sulcos recentes"],
           content:
-            "VERIFICAÇÃO COSTEIRA — 23h00\n" +
-            "1. No cais principal (Norte), todas as lanchas estão atracadas e o barqueiro Ivo permaneceu na guarita desde as 18h30.\n" +
-            "2. Na Enseada Sul (protegida do vento), o bote a remo desapareceu e há sulcos recentes na areia rumo ao canal."
+            "VERIFICAÇÃO COSTEIRA E DEPOIMENTO DO BARQUEIRO IVO (23h00)\n\n" +
+            "1. No cais principal (face Norte, exposta ao vento aberto), todas as três lanchas a motor permanecem atracadas e o barqueiro Ivo não saiu da guarita desde as 18h30.\n" +
+            "2. Na Enseada Sul (baía abrigada do vento), a porta da casa de barcos foi aberta com chave, o bote a remo desapareceu e há sulcos recentes na areia rumo ao canal."
         },
         {
           id: "DOC-02",
@@ -567,10 +588,11 @@ const GAME_COLLECTION = {
           clueSummary: "Às 21h15 ocorreu o pico de maré baixa, tornando o Canal Sul navegável a remo.",
           previewSketch: "21h15: Maré Baixa (0.2m) — Canal Sul calmo por 30 minutos.",
           secretClue: "Distância de travessia no Canal Sul na maré baixa: apenas 400 metros.",
+          keywords: ["18h00", "21h15", "Maré Baixa", "Águas calmas no Canal Sul", "continente"],
           content:
-            "MARINHA — PREVISÃO DE MARÉS\n" +
-            "18h00 — Maré Alta (2.1m) — Ondas fortes no cais Norte.\n" +
-            "21h15 — Maré Baixa (0.2m) — Águas calmas no Canal Sul até o continente."
+            "MARINHA — BOLETIM HIDROGRÁFICO DO LITORAL\n\n" +
+            "18h00 — Maré Alta (2.1m) — Ondas fortes e correntes perigosas no cais Norte.\n" +
+            "21h15 — Maré Baixa (0.2m) — Águas calmas no Canal Sul por cerca de 30 minutos, permitindo travessia curta até a margem do continente."
         },
         {
           id: "DOC-03",
@@ -584,10 +606,11 @@ const GAME_COLLECTION = {
           clueSummary: "Bilhete mencionando o farol (pista falsa — a porta estava lacrada por fora).",
           previewSketch: "Papel: 'Subir ao topo do farol às 22h'.",
           secretClue: "PISTA FALSA: Teias de aranha intactas na fechadura externa do farol!",
+          keywords: ["topo do farol", "22h", "trancada pelo lado de fora"],
           content:
-            "BILHETE ENCONTRADO NO CORREDOR\n" +
+            "BILHETE ENCONTRADO NO CORREDOR DO SEGUNDO ANDAR\n\n" +
             "'Encontre-me no topo do farol às 22h.'\n" +
-            "Observação: A porta de ferro do farol estava trancada pelo lado de fora."
+            "Observação técnica: A porta de ferro do farol estava trancada pelo lado de fora e ninguém subiu a escada caracol."
         },
         {
           id: "DOC-04",
@@ -600,10 +623,12 @@ const GAME_COLLECTION = {
           angle: 0.06,
           clueSummary: "Lívia serviu o jantar das 20h30 às 21h40; Nora saiu da mesa às 21h00.",
           previewSketch: "Jantar: Lívia, Caio e Ivo presentes | Nora saiu às 21h00.",
-          secretClue: "A chave reserva da Enseada Sul ficava pendurada na cozinha.",
+          secretClue: "A chave reserva da Enseada Sul ficava pendurada no quadro da cozinha.",
+          keywords: ["Lívia Andrade", "20h30", "21h40", "Nora", "21h00"],
           content:
-            "DEPOIMENTO DE LÍVIA ANDRADE\n" +
-            "'Fiquei servindo o jantar das 20h30 até 21h40 junto com Caio e Ivo. Apenas Nora disse que estava com dor de cabeça e saiu às 21h00.'"
+            "DEPOIMENTO DE LÍVIA ANDRADE (Proprietária da Pousada)\n\n" +
+            "'Com a tempestade derrubando a energia, acendi as velas do salão e fiquei servindo o jantar das 20h30 até as 21h40 junto com Caio e o barqueiro Ivo.\n" +
+            "O Dr. Renato nem desceu para jantar, e a restauradora Nora disse às 21h00 que estava com dor de cabeça e pediu licença para ir ao quarto.'"
         },
         {
           id: "DOC-05",
@@ -617,9 +642,11 @@ const GAME_COLLECTION = {
           clueSummary: "Foto tirada às 21h12 na varanda norte mostra Lívia no salão ao fundo.",
           previewSketch: "EXIF IMG_409: 21h12 — Varanda Norte.",
           secretClue: "Confirma álibi duplo de Caio e Lívia às 21h12.",
+          keywords: ["IMG_409", "21h12", "varanda Norte", "Lívia servindo café"],
           content:
-            "ANÁLISE DA CÂMERA DE CAIO\n" +
-            "Foto IMG_409 (21h12) registra os raios no mar e mostra Lívia servindo café no salão ao fundo."
+            "DEPOIMENTO E ANÁLISE DA CÂMERA DE CAIO (Fotógrafo)\n\n" +
+            "'Passei a noite tentando registrar os relâmpagos sobre o mar.'\n" +
+            "Metadados EXIF da foto IMG_409 confirmam que ela foi tirada às 21h12 na varanda Norte, mostrando o reflexo de Lívia servindo café no salão ao fundo."
         },
         {
           id: "DOC-06",
@@ -633,10 +660,11 @@ const GAME_COLLECTION = {
           clueSummary: "Transmissão feita às 21h05 pedindo um carro no pier do continente às 21h40.",
           previewSketch: "RÁDIO Canal 16 — 21h05 — Voz feminina solicita carro no continente.",
           secretClue: "Frequência sintonizada por Nora (única com licença de rádio amador).",
+          keywords: ["21h05", "pier sul", "21h40", "cartório central", "08h00"],
           content:
-            "HISTÓRICO DO RÁDIO DE EMERGÊNCIA\n" +
-            "21h05 — Transmissão enviada para o posto costeiro do continente:\n" +
-            "'Peçam para o carro esperar no pier sul às 21h40. Precisamos chegar ao cartório central antes das 08h00.'"
+            "HISTÓRICO DO RÁDIO DE EMERGÊNCIA — DESPENSA DOS FUNDOS\n\n" +
+            "21h05 — Transmissão enviada no Canal 16 para o posto costeiro do continente:\n" +
+            "'Aqui é da Ilha das Brumas. Peçam para um carro esperar no pier sul do continente às 21h40. Precisamos chegar ao cartório central antes das 08h00 de segunda-feira.'"
         },
         {
           id: "DOC-07",
@@ -649,11 +677,12 @@ const GAME_COLLECTION = {
           angle: -0.09,
           clueSummary: "Construtora tomaria a pousada na segunda-feira às 09h00 sem a escritura original.",
           previewSketch: "Prazo final: Segunda-feira às 09h00 — Reintegração de posse.",
-          secretClue: "Assinado pelo advogado da Construtora Horizonte.",
+          secretClue: "Assinado pelo departamento jurídico da Construtora Horizonte.",
+          keywords: ["Lívia Andrade", "Mapa Imperial de 1842", "Construtora Horizonte", "segunda às 09h00"],
           content:
-            "NOTIFICAÇÃO EXTRAJUDICIAL\n" +
+            "NOTIFICAÇÃO EXTRAJUDICIAL — REINTEGRAÇÃO DE POSSE\n\n" +
             "Destinatária: Lívia Andrade (Pousada Farol Velho)\n" +
-            "Sem a apresentação do Mapa Imperial de 1842 que comprova a doação das terras à família Andrade, a posse passará à Construtora Horizonte na segunda às 09h00."
+            "Sem a apresentação oficial do Mapa Imperial de 1842 que comprova a doação hereditária das terras à família Andrade, a posse do imóvel será transferida à Construtora Horizonte nesta segunda-feira às 09h00."
         },
         {
           id: "DOC-08",
@@ -667,9 +696,10 @@ const GAME_COLLECTION = {
           clueSummary: "Renato recusou oferta de dinheiro da construtora para esconder o mapa.",
           previewSketch: "Rascunho: 'Recuso sua oferta. O mapa pertence à família de Lívia.'",
           secretClue: "Prova que Renato não fugiu para vender o mapa.",
+          keywords: ["Não aceitarei um centavo", "omitir", "brasão sob o verniz", "família Andrade"],
           content:
-            "RESPOSTA DE DR. RENATO À CONSTRUTORA\n" +
-            "'Não aceitarei um centavo para omitir este documento. O brasão sob o verniz prova que a ilha pertence à família Andrade.'"
+            "RESPOSTA DE DR. RENATO À PROPOSTA DA CONSTRUTORA\n\n" +
+            "'Não aceitarei um centavo para omitir ou atrasar a perícia deste documento. O brasão revelado sob o verniz prova sem sombra de dúvida que toda a ilha pertence à família Andrade.'"
         },
         {
           id: "DOC-09",
@@ -683,9 +713,10 @@ const GAME_COLLECTION = {
           clueSummary: "Raios-X revelaram o selo real de doação das terras oculto sob verniz antigo.",
           previewSketch: "Imagem UV: Selo Imperial visível no canto inferior.",
           secretClue: "Autenticado por Nora e Renato às 20h15.",
+          keywords: ["luz ultravioleta", "selo imperial intacto", "ancestrais de Lívia Andrade"],
           content:
-            "EXAME DE RESTAURAÇÃO — NORA & RENATO\n" +
-            "Sob luz ultravioleta, o canto inferior do mapa revelou o selo imperial intacto nomeando os ancestrais de Lívia Andrade."
+            "EXAME DE RESTAURAÇÃO — NORA & DR. RENATO\n\n" +
+            "Sob iluminação ultravioleta, o canto inferior direito do Mapa de 1842 revelou o selo imperial intacto e a assinatura de doação nomeando os ancestrais de Lívia Andrade como legítimos guardiões da ilha."
         },
         {
           id: "DOC-10",
@@ -699,9 +730,10 @@ const GAME_COLLECTION = {
           clueSummary: "Nora e Renato partiram para o Cartório Central do continente antes das 09h00.",
           previewSketch: "Bilhete: 'Vamos levar o mapa ao Cartório Central antes das 09h00!'",
           secretClue: "Escrito às 21h08 logo antes de descerem à Enseada Sul.",
+          keywords: ["atravessar o canal", "mapa original", "Cartório Central", "09h00 de segunda"],
           content:
-            "BILHETE DE RENATO E NORA PARA LÍVIA\n\n" +
-            "'Lívia, você jamais nos deixaria atravessar o canal nesta chuva. Estamos levando o mapa original direto ao Cartório Central do continente para registrar sua escritura antes das 09h00 de segunda. Voltamos amanhã ao meio-dia!'"
+            "BILHETE DE RENATO E NORA DEIXADO PARA LÍVIA\n\n" +
+            "'Querida Lívia, sabemos que você jamais nos deixaria atravessar o canal nesta chuva. Por isso saímos sem avisar: estamos levando o mapa original direto ao Cartório Central do continente para registrar sua escritura antes das 09h00 de segunda-feira. Voltamos amanhã ao meio-dia com a pousada salva!'"
         }
       ],
 
