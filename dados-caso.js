@@ -1,73 +1,90 @@
 /**
  * ============================================================================
- * COLEÇÃO DE CASOS E PERSONALIZAÇÃO
- * Edite o nome da sua amiga e as dedicatórias abaixo!
+ * COLEÇÃO DE CASOS DE DESAPARECIMENTO — PRESENTE PARA DIANA
+ * 3 Casos Completos e Mais Longos (Fácil, Médio e Difícil)
  * ============================================================================
  */
 
 const GAME_COLLECTION = {
-  // PERSONALIZAÇÃO DA PRESENTEADA
-  friendName: "Camila", // <-- Substitua pelo nome da sua amiga
-  seriesCode: "COLEÇÃO EXCLUSIVA • 3 EXPEDIENTES",
-  mainTitle: "Dossiê: Arquivos Confidenciais",
+  friendName: "Diana",
+  seriesCode: "ARQUIVO DE DESAPARECIMENTOS • EDIÇÃO ESPECIAL",
+  mainTitle: "Dossiê: Rastros no Silêncio",
   dedicationText:
-    "Este arquivo interativo foi montado especialmente para você. Dentro dele existem três casos fechados — do mais direto ao mais complexo. Ative o som, abra as pastas e descubra o que realmente aconteceu.",
+    "Diana, preparei estes três dossiês especialmente para você. Cada pasta guarda um desaparecimento cheio de detalhes ocultos, horários cruzados e falsas pistas. Use a Lupa Forense, conecte as evidências e prove cada dedução!",
 
-  // OS 3 CASOS JOGÁVEIS
   cases: [
     // ========================================================================
-    // CASO 1: FÁCIL (2 Etapas)
+    // CASO 1: FÁCIL (3 Etapas, 8 Documentos)
     // ========================================================================
     {
       id: "caso-facil",
       difficulty: "Fácil",
       difficultyClass: "diff-facil",
-      estimatedTime: "5 min",
+      estimatedTime: "10 min",
       caseCode: "EXPEDIENTE #01-F",
-      title: "O Sumiço da Receita Premiada",
+      title: "O Sumiço no Observatório da Serra",
       shortDescription:
-        "Durante o festival gastronômico da cidade, o caderno com a receita secreta da Confeitaria Aurora sumiu minutos antes da avaliação final.",
+        "O astrônomo Dr. Henrique Bastos desaparece de uma cúpula trancada por dentro durante uma chuva de meteoros, levando apenas um detector portátil.",
       finaleMessage:
-        "Primeiro caso resolvido sem suar! Esse foi só o aquecimento — os próximos envelopes guardam mistérios bem mais traiçoeiros.",
-      initialSummaryTitle: "Ocorrência: O Caderno da Confeitaria Aurora",
+        "Excelente começo, Diana! Você usou a lupa, ligou os rastros da torre e descobriu para onde o Dr. Henrique correu. Agora os próximos casos exigem ainda mais atenção!",
+      initialSummaryTitle: "Ocorrência: Desaparecimento do Dr. Henrique Bastos",
       initialSummaryText:
-        "Local: Cozinha dos Fundos — Confeitaria Aurora.\n" +
-        "Data: Domingo, às 15h20.\n\n" +
-        "O chef Lucas deixou seu caderno azul com a receita da torta de avelã sobre a bancada às 15h00. Às 15h20, o caderno havia desaparecido.\n\n" +
-        "Apenas três pessoas entraram no corredor dos fundos nesse intervalo: Marina (ajudante), Pedro (entregador) e Clara (jurada do concurso). Descubra quem pegou o caderno e por quê.",
+        "Local: Observatório Astronômico Pico Alto.\n" +
+        "Data: Quinta-feira, às 02h15.\n\n" +
+        "O astrônomo Dr. Henrique Bastos subiu sozinho para a cúpula de observação às 23h00 para acompanhar um cometa. Quando sua assistente Clara subiu às 02h15 para levar café, a porta principal estava trancada por dentro, o computador ainda gravava, mas o Dr. Henrique havia sumido.\n\n" +
+        "Estavam de plantão na base da torre: Clara (assistente), Seu Antenor (vigia) e Bruno (técnico de rádio). Descubra como ele saiu, quem o ajudou e para onde ele foi.",
 
       stages: [
         {
           id: 1,
-          envelopeLabel: "Envelope 01: O Corredor",
-          title: "Etapa 1 — Quem entrou na cozinha?",
-          objective: "Compare o horário em que o caderno foi visto pela última vez com o registro da câmera e o recibo de entrega.",
-          question: "Qual dos três suspeitos estava na cozinha dos fundos entre 15h05 e 15h18?",
+          envelopeLabel: "Envelope 01: A Torre",
+          title: "Etapa 1 — A Saída da Cúpula Trancada",
+          objective: "Descubra como o Dr. Henrique saiu da sala se o ferrolho interno da porta principal estava passado.",
+          question: "Qual caminho o Dr. Henrique usou para deixar a cúpula sem destrancar a porta?",
           options: [
-            { id: "a", text: "Pedro (entregador), pois assinou a entrega das frutas às 15h10." },
-            { id: "b", text: "Marina (ajudante), que voltou ao armário às 15h12." },
-            { id: "c", text: "Clara (jurada), que entrou para lavar as mãos às 15h15." }
+            { id: "a", text: "Desceu pela escada interna do duto de manutenção até o porão." },
+            { id: "b", text: "Pulou pela janela lateral usando uma corda de escalada." },
+            { id: "c", text: "Nunca esteve na cúpula; deixou um áudio gravado tocando." }
           ],
+          proofDocId: "DOC-01",
           allowTextInput: false,
-          correctOptionId: "b",
-          hint: "Leia o bilhete do entregador (DOC-02) e o registro do corredor (DOC-01).",
-          successFeedback: "Isso mesmo! Pedro deixou a caixa na porta externa e Clara ficou no salão. Apenas Marina entrou na cozinha às 15h12."
+          correctOptionId: "a",
+          hint: "Examine a planta arquitetônica (DOC-01) com a Lupa Forense e confira o livro de ronda (DOC-02).",
+          successFeedback: "Exato! A planta mostra a escotilha do duto vertical até o porão, e a Lupa Forense revelou marcas de sola na escada interna."
         },
         {
           id: 2,
-          envelopeLabel: "Envelope 02: O Motivo",
-          title: "Etapa 2 — Por que o caderno sumiu?",
-          objective: "Examine a mensagem enviada no celular de Marina e a etiqueta de ingredientes para entender o que aconteceu.",
-          question: "Por que Marina escondeu o caderno do chef Lucas?",
+          envelopeLabel: "Envelope 02: O Apoio",
+          title: "Etapa 2 — Quem facilitou sua saída?",
+          objective: "Verifique os registros da portaria e as ligações internas para saber quem encobriu a saída dele.",
+          question: "Quem percebeu a saída do Dr. Henrique e apagou o registro da câmera externa?",
           options: [
-            { id: "a", text: "Para vender a receita ao restaurante concorrente na esquina." },
-            { id: "b", text: "Porque derrubou café na página da receita e ficou com medo de contar." },
-            { id: "c", text: "Porque descobriu que um ingrediente estava vencido e quis refazer a torta às pressas." }
+            { id: "a", text: "Clara (assistente), que desligou o servidor às 01h00." },
+            { id: "b", text: "Bruno (técnico de rádio), que pausou a gravação do pátio por 10 minutos." },
+            { id: "c", text: "Seu Antenor (vigia), que deixou o portão principal aberto." }
           ],
+          proofDocId: "DOC-05",
           allowTextInput: false,
-          correctOptionId: "c",
-          hint: "Veja a nota fiscal da mercearia (DOC-04) e o rascunho no bolso do avental (DOC-03).",
-          successFeedback: "Perfeito! Marina percebeu que o pote de extrato de baunilha estava vencido e pegou o caderno para conferir a medida exata antes de correr ao mercado."
+          correctOptionId: "b",
+          hint: "Confira o log do sistema de câmeras (DOC-05) e o bilhete deixado na sala de rádio (DOC-04).",
+          successFeedback: "Isso mesmo! O login de Bruno pausou a câmera do pátio às 01h05 a pedido do próprio Dr. Henrique."
+        },
+        {
+          id: 3,
+          envelopeLabel: "Envelope 03: O Destino",
+          title: "Etapa 3 — Para onde ele foi?",
+          objective: "Analise os cálculos astronômicos e os comprovantes de transporte para descobrir o paradeiro final.",
+          question: "Por que o Dr. Henrique desapareceu no meio da madrugada?",
+          options: [
+            { id: "a", text: "Fugiu para o exterior após vender dados confidenciais do observatório." },
+            { id: "b", text: "Calculou a queda de um meteorito raro na Ilha do Mel e partiu para resgatá-lo antes de todos." },
+            { id: "c", text: "Foi internado às pressas após passar mal na torre." }
+          ],
+          proofDocId: "DOC-06",
+          allowTextInput: false,
+          correctOptionId: "b",
+          hint: "Leia a página final do caderno de cálculos (DOC-06) e o recibo da balsa (DOC-07).",
+          successFeedback: "Caso encerrado! Ele calculou o ponto exato de queda do meteorito na Praia Norte da Ilha do Mel e pegou a balsa da madrugada."
         }
       ],
 
@@ -75,150 +92,206 @@ const GAME_COLLECTION = {
         {
           id: "DOC-01",
           stage: 1,
-          type: "REGISTRO DE PORTA",
-          title: "Sensor do Corredor Interno",
+          type: "PLANTA TÉCNICA",
+          title: "Esquema da Torre de Observação",
           visualStyle: "report",
-          xRatio: 0.25,
-          yRatio: 0.34,
-          angle: -0.06,
-          clueSummary: "O sensor da cozinha registrou apenas a passagem de Marina às 15h12.",
-          previewSketch: "15h00: Chef sai | 15h12: Crachá Marina entra | 15h16: Crachá Marina sai.",
+          xRatio: 0.22,
+          yRatio: 0.28,
+          angle: -0.07,
+          clueSummary: "A cúpula tem uma escotilha interna de manutenção que desce direto ao porão.",
+          previewSketch: "Cúpula -> Duto Vertical -> Porão (Saída Externa).",
+          secretClue: "Manchas de graxa e marca de bota nº 41 nos degraus do duto!",
           content:
-            "REGISTRO DA PORTA VAI-E-VEM (COZINHA)\n" +
-            "15h00 — Saída: Chef Lucas\n" +
-            "15h12 — Entrada: Marina (Ajudante)\n" +
-            "15h16 — Saída: Marina (Ajudante)\n\n" +
-            "Nenhuma outra pessoa cruzou a porta interna até 15h20."
+            "ARQUITETURA DO OBSERVATÓRIO PICO ALTO\n" +
+            "1. A porta principal da cúpula possui apenas ferrolho manual pelo lado de dentro.\n" +
+            "2. Ao lado do painel elétrico existe uma escotilha metálica que dá acesso à escada de manutenção até o porão.\n" +
+            "3. A porta do porão abre por dentro e trava automaticamente ao bater."
         },
         {
           id: "DOC-02",
           stage: 1,
-          type: "COMPROVANTE",
-          title: "Canhoto de Entrega",
-          visualStyle: "receipt",
-          xRatio: 0.68,
-          yRatio: 0.32,
-          angle: 0.07,
-          clueSummary: "Pedro entregou os morangos na portaria externa às 15h10 sem entrar na cozinha.",
-          previewSketch: "Entrega Hortifruti — 15h10 — Recebido na calçada.",
+          type: "LIVRO DE RONDA",
+          title: "Relatório do Vigia Antenor",
+          visualStyle: "report",
+          xRatio: 0.54,
+          yRatio: 0.26,
+          angle: 0.05,
+          clueSummary: "Pegadas de bota foram vistas saindo da porta do porão às 01h10 rumo à estrada.",
+          previewSketch: "01h10 — Porta do porão encostada | Pegadas rumo ao sul.",
+          secretClue: "As pegadas são profundas — indicam alguém carregando uma maleta pesada.",
           content:
-            "HORTIFRUTI BOM PREÇO — RECIBO\n" +
-            "Hora da entrega: 15h10\n" +
-            "Observação do entregador Pedro: 'Deixei as caixas no balcão externo pois a porta da cozinha estava encostada.'"
+            "LIVRO DE RONDA — MADRUGADA\n" +
+            "00h30 — Portaria principal trancada. Nenhum veículo entrou.\n" +
+            "01h10 — Ronda nos fundos: notei pegadas frescas saindo da porta do porão em direção à trilha da rodoviária."
         },
         {
           id: "DOC-03",
-          stage: 2,
-          type: "BILHETE",
-          title: "Anotação no Avental",
+          stage: 1,
+          type: "DEPOIMENTO",
+          title: "Relato da Assistente Clara",
           visualStyle: "note",
-          xRatio: 0.30,
-          yRatio: 0.68,
-          angle: 0.05,
-          clueSummary: "Marina anotou: 'Baunilha vencida! Conferir quantas gotas vão na massa.'",
-          previewSketch: "Bilhete rápido: '15ml baunilha — correr no mercado antes das 15h30!'",
+          xRatio: 0.80,
+          yRatio: 0.34,
+          angle: 0.10,
+          clueSummary: "Clara subiu às 02h15 e encontrou a xícara vazia e a porta trancada por dentro.",
+          previewSketch: "Clara tentou abrir a porta às 02h15 sem sucesso.",
+          secretClue: "O computador da cúpula teve a última tecla pressionada às 00h48.",
           content:
-            "PAPEL DOBRADO NO BOLSO DE MARINA\n\n" +
-            "'O frasco de baunilha venceu ontem! Se os jurados provarem, vão notar o gosto amargo. Peguei o caderno do Lucas para ver a medida exata e vou comprar um frasco novo agora.'"
+            "DEPOIMENTO DE CLARA VASQUES\n" +
+            "'Deixei o Dr. Henrique na cúpula às 23h00. Ele pediu para não ser interrompido. Quando subi às 02h15, bati várias vezes e precisei chamar o vigia com a chave mestra.'"
         },
         {
           id: "DOC-04",
           stage: 2,
-          type: "CUPOM FISCAL",
-          title: "Compra no Empório Central",
-          visualStyle: "receipt",
-          xRatio: 0.72,
-          yRatio: 0.66,
-          angle: -0.08,
-          clueSummary: "Marina comprou extrato de baunilha às 15h18 no mercado ao lado.",
-          previewSketch: "EMPÓRIO CENTRAL — 15h18 — 1x Extrato Baunilha Pura.",
+          type: "BILHETE",
+          title: "Recado na Sala de Rádio",
+          visualStyle: "note",
+          xRatio: 0.25,
+          yRatio: 0.65,
+          angle: 0.06,
+          clueSummary: "Bilhete de Henrique para Bruno pedindo sigilo por 24 horas.",
+          previewSketch: "Bilhete: 'Bruno, cubra minha saída por 10 minutos. Explico amanhã!'",
+          secretClue: "Assinado com as iniciais H.B. às 00h55.",
           content:
-            "EMPÓRIO CENTRAL — CUPOM\n" +
-            "Data: Domingo, 15h18\n" +
-            "Item: 01x Extrato de Baunilha Natural\n" +
-            "O caderno azul foi encontrado dentro da sacola de compras de Marina, intacto."
+            "BILHETE DEIXADO SOBRE O TRANSMISSOR\n\n" +
+            "'Bruno, acabei de fazer a descoberta da minha vida. Preciso sair sem que o diretor saiba ainda. Segure a câmera do pátio por 10 minutos a partir das 01h05. Volto amanhã à noite!'"
+        },
+        {
+          id: "DOC-05",
+          stage: 2,
+          type: "LOG DE SISTEMA",
+          title: "Registro das Câmeras Externas",
+          visualStyle: "card",
+          xRatio: 0.60,
+          yRatio: 0.66,
+          angle: -0.06,
+          clueSummary: "O usuário 'bruno.tec' colocou a câmera do pátio em modo manutenção às 01h05.",
+          previewSketch: "01h05–01h15: CAM-03 (Pátio Fundos) — Modo Manutenção (ID: bruno.tec).",
+          secretClue: "Nenhuma falha elétrica ocorreu; foi comando manual no terminal.",
+          content:
+            "AUDITORIA DO SERVIDOR DE VÍDEO\n" +
+            "01h04:58 — Login realizado no terminal da sala de rádio (Usuário: bruno.tec).\n" +
+            "01h05:10 — CAM-03 (Saída do Porão) pausada manualmente.\n" +
+            "01h15:00 — Gravação retomada."
+        },
+        {
+          id: "DOC-06",
+          stage: 3,
+          type: "CADERNO DE CÁLCULOS",
+          title: "Anotação de Trajetória Orbital",
+          visualStyle: "report",
+          xRatio: 0.34,
+          yRatio: 0.45,
+          angle: -0.09,
+          clueSummary: "Coordenadas apontam queda de meteorito na Praia Norte — Ilha do Mel.",
+          previewSketch: "Impacto confirmado: 25°30'S 48°19'W (Ilha do Mel).",
+          secretClue: "Anotação na margem: 'Levar detector magnético e sacos térmicos'.",
+          content:
+            "CADERNO DE OBSERVAÇÃO (PÁGINA FINAL)\n\n" +
+            "'00h42 — Órbita confirmada! O fragmento metálico resistiu à entrada atmosférica e vai cair na Praia Norte, na Ilha do Mel.\n" +
+            "Se eu esperar o relatório oficial amanhã, caçadores de relíquias vão invadir a praia antes da equipe científica. Estou indo para lá agora!'"
+        },
+        {
+          id: "DOC-07",
+          stage: 3,
+          type: "COMPROVANTE",
+          title: "Recibo de Táxi e Balsa",
+          visualStyle: "receipt",
+          xRatio: 0.68,
+          yRatio: 0.46,
+          angle: 0.08,
+          clueSummary: "Táxi das 01h25 levou um passageiro com detector de metais até o embarque da balsa.",
+          previewSketch: "Corrida 01h25 — Destino: Terminal de Embarque Litoral.",
+          secretClue: "Passagem emitida para travessia das 02h30 rumo à Ilha do Mel.",
+          content:
+            "COOPERATIVA DE TÁXI SERRA\n" +
+            "Horário: 01h25\n" +
+            "Relato do motorista: 'Levei um senhor apressado carregando uma maleta de metal até o terminal de embarque para a Ilha do Mel.'"
         }
       ],
 
       finaleStory:
-        "Às 15h12, enquanto organizava a bancada, a ajudante Marina percebeu que o extrato de baunilha usado na cobertura estava vencido.\n\n" +
-        "Para não estragar a apresentação da Confeitaria Aurora no festival, ela pegou o caderno azul do chef Lucas para confirmar a quantidade exata do ingrediente e correu até o Empório Central às 15h18, devolvendo o caderno logo em seguida.",
+        "Às 00h42, o Dr. Henrique Bastos calculou que um fragmento raro de meteorito cairia na Praia Norte da Ilha do Mel.\n\n" +
+        "Para chegar antes de colecionadores clandestinos, ele trancou a cúpula por dentro, desceu pela escada interna do duto até o porão, pediu para o técnico Bruno pausar a câmera do pátio entre 01h05 e 01h15 e pegou um táxi às 01h25 rumo ao litoral.",
       finaleRecapPoints: [
-        "DOC-01 e DOC-02: Mostraram que apenas Marina entrou na cozinha entre 15h00 e 15h20.",
-        "DOC-03 e DOC-04: Comprovaram que ela levou o caderno apenas para conferir a medida da baunilha e salvar a receita."
+        "DOC-01 e DOC-02: Mostraram que ele saiu da torre trancada usando o duto de manutenção até o porão.",
+        "DOC-04 e DOC-05: Provaram que o técnico Bruno pausou a câmera externa para encobrir sua saída.",
+        "DOC-06 e DOC-07: Revelaram as coordenadas do meteorito e sua viagem até a Ilha do Mel."
       ]
     },
 
     // ========================================================================
-    // CASO 2: MÉDIO (3 Etapas)
+    // CASO 2: MÉDIO (3 Etapas, 9 Documentos)
     // ========================================================================
     {
       id: "caso-medio",
       difficulty: "Médio",
       difficultyClass: "diff-medio",
-      estimatedTime: "10 min",
+      estimatedTime: "15 min",
       caseCode: "EXPEDIENTE #02-M",
-      title: "O Mistério do Leilão da Meia-Noite",
+      title: "A Noite em que a Pianista Sumiu",
       shortDescription:
-        "Um raro Cronógrafo de 1894 desaparece de uma vitrine trancada sem sinais de arrombamento minutos antes do leilão beneficente.",
+        "Durante o intervalo de um concerto lotado no Teatro Municipal, a pianista Helena Noronha desaparece do camarim deixando apenas seu vestido de gala.",
       finaleMessage:
-        "Você desvendou cada contradição de horário com precisão! Agora só falta o arquivo mais desafiador da pasta.",
-      initialSummaryTitle: "Ocorrência: Desaparecimento do Cronógrafo Imperial",
+        "Mandou bem demais, Diana! Você cruzou os registros da doca, o recibo do almoxarifado e a carta escondida na partitura. Falta só o caso Difícil!",
+      initialSummaryTitle: "Ocorrência: Desaparecimento de Helena Noronha",
       initialSummaryText:
-        "Local: Galeria Antiquária Valença — Sala B.\n" +
-        "Data: Sexta-feira, 14 de novembro, às 23h40.\n\n" +
-        "Durante o coquetel que antecedia o leilão beneficente, o 'Cronógrafo Imperial de 1894' sumiu de sua vitrine blindada sem sinais de arrombamento.\n\n" +
-        "Três pessoas circularam pela ala reservada: o curador Arthur Valença, a restauradora Beatriz Lima e o colecionador Henrique Prado.",
+        "Local: Teatro Municipal — Camarim Principal 01.\n" +
+        "Data: Sábado, às 21h15.\n\n" +
+        "Após aplausos entusiásticos no primeiro ato, a pianista Helena Noronha entrou em seu camarim às 21h00 para descansar durante os 20 minutos de intervalo.\n\n" +
+        "Às 21h20, quando o diretor de palco bateu à porta para o segundo ato, o camarim estava vazio. Seu vestido azul, sua bolsa e seu celular continuavam lá. Nenhuma câmera da portaria principal registrou sua saída.",
 
       stages: [
         {
           id: 1,
-          envelopeLabel: "Envelope 01: A Vitrine",
-          title: "Etapa 1 — O Acesso sem Arrombamento",
-          objective: "Examine o laudo da vitrine e o livro da portaria para descobrir como o relógio foi retirado.",
-          question: "Como o responsável conseguiu abrir a vitrine blindada?",
+          envelopeLabel: "Envelope 01: O Camarim",
+          title: "Etapa 1 — Como ela passou pelas câmeras?",
+          objective: "Compare a lista da equipe técnica com o registro da doca de carga dos fundos.",
+          question: "Como Helena conseguiu deixar o teatro sem ser reconhecida?",
           options: [
-            { id: "a", text: "Forçou a dobradiça traseira durante a queda de luz às 22h15." },
-            { id: "b", text: "Usou a chave reserva retirada da recepção às 22h10." },
-            { id: "c", text: "A vitrine ficou destrancada após a limpeza das 20h00." }
+            { id: "a", text: "Saiu disfarçada com uniforme da equipe de cenário empurrando baús na doca." },
+            { id: "b", text: "Pulou a janela do camarim para o beco lateral." },
+            { id: "c", text: "Escondeu-se dentro do estojo de um contrabaixo." }
           ],
+          proofDocId: "DOC-02",
           allowTextInput: false,
-          correctOptionId: "b",
-          hint: "Compare o Laudo da Vitrine (DOC-01) com o Livro de Chaves (DOC-02).",
-          successFeedback: "Exato! A fechadura foi aberta com chave original às 22h14, quatro minutos depois de a chave reserva sumir da recepção."
+          correctOptionId: "a",
+          hint: "Compare o inventário do camarim (DOC-01) com a contagem de entrada e saída na doca (DOC-02).",
+          successFeedback: "Isso mesmo! Entraram 5 técnicos de cenário às 19h00, mas 6 pessoas de macacão e boné saíram às 21h08."
         },
         {
           id: 2,
-          envelopeLabel: "Envelope 02: Os Álibis",
-          title: "Etapa 2 — Contradição nos Horários",
-          objective: "Compare os depoimentos com o cupom fiscal e o controle eletrônico do subsolo.",
-          question: "Quem mentiu sobre onde estava entre 22h08 e 22h21?",
+          envelopeLabel: "Envelope 02: O Cúmplice",
+          title: "Etapa 2 — Quem organizou o disfarce?",
+          objective: "Analise os depoimentos do empresário Marcos, da maquiadora Júlia e do afinador Mateus.",
+          question: "Quem pegou o uniforme no almoxarifado e avisou Helena sobre o horário da van?",
           options: [
-            { id: "a", text: "Arthur Valença, pois o recibo do café desmente seu depoimento." },
-            { id: "b", text: "Beatriz Lima, pois a catraca do laboratório mostra que ela saiu às 22h08." },
-            { id: "c", text: "Henrique Prado, pois estava no telefone no corredor B." }
+            { id: "a", text: "Marcos (empresário), para cancelar o concerto e acionar o seguro." },
+            { id: "b", text: "Júlia (maquiadora), que retirou o macacão às 20h55 e deixou atrás do biombo." },
+            { id: "c", text: "Mateus (afinador), que dirigia a van de equipamentos." }
           ],
+          proofDocId: "DOC-05",
           allowTextInput: false,
           correctOptionId: "b",
-          hint: "Cruze o depoimento de Beatriz (DOC-04) com o log da catraca (DOC-06).",
-          successFeedback: "Muito bem! Beatriz afirmou não ter saído do laboratório, mas seu crachá registrou saída às 22h08 — tempo exato para pegar a chave às 22h10."
+          hint: "Cruze o depoimento de Júlia (DOC-04) com o recibo do almoxarifado (DOC-05) e o SMS (DOC-06).",
+          successFeedback: "Perfeito! Júlia mentiu dizendo que não voltou ao camarim, mas assinou a retirada do macacão às 20h55."
         },
         {
           id: 3,
-          envelopeLabel: "Envelope 03: A Verdade",
-          title: "Etapa 3 — A Motivação Oculta",
-          objective: "Analise a ficha de lupa e o rascunho encontrado na lixeira do subsolo.",
-          question: "Por que Beatriz retirou o Cronógrafo da vitrine antes do leilão?",
+          envelopeLabel: "Envelope 03: O Reencontro",
+          title: "Etapa 3 — Por que ela abandonou o concerto?",
+          objective: "Examine a carta oculta dentro da partitura e o canhoto de passagem encontrado na doca.",
+          question: "Qual foi o verdadeiro motivo do desaparecimento repentino de Helena?",
           options: [
-            { id: "a", text: "Para vendê-lo por fora ao colecionador Henrique Prado." },
-            { id: "b", text: "Porque descobriu que o relógio exposto era uma réplica moderna e queria evitar um escândalo." },
-            { id: "c", text: "Para cobrar salários atrasados do curador Arthur." }
+            { id: "a", text: "Fugir de dívidas acumuladas com a produtora da turnê." },
+            { id: "b", text: "Reencontrar seu irmão desaparecido há 10 anos no Porto de Paranaguá antes de seu navio zarpar." },
+            { id: "c", text: "Assinar contrato exclusivo com uma gravadora estrangeira." }
           ],
-          allowTextInput: true,
-          acceptedKeywords: ["replica", "réplica", "falso", "falsificação", "escândalo"],
+          proofDocId: "DOC-07",
+          allowTextInput: false,
           correctOptionId: "b",
-          hint: "Leia a Nota Técnica de Lupa (DOC-07) e o rascunho do subsolo (DOC-08).",
-          successFeedback: "Caso encerrado! Beatriz descobriu uma gravação a laser moderna no relógio e o escondeu no cofre para impedir que a galeria leiloasse uma falsificação."
+          hint: "Leia a carta escondida na partitura (DOC-07) e o canhoto da Viação Litoral (DOC-08).",
+          successFeedback: "Caso solucionado! Seu irmão Gabriel avisou que seu navio humanitário partiria à meia-noite — Helena largou o palco para abraçá-lo."
         }
       ],
 
@@ -226,210 +299,241 @@ const GAME_COLLECTION = {
         {
           id: "DOC-01",
           stage: 1,
-          type: "LAUDO TÉCNICO",
-          title: "Inspeção da Vitrine B",
+          type: "INVENTÁRIO",
+          title: "Checklist do Camarim 01",
           visualStyle: "report",
-          xRatio: 0.22,
-          yRatio: 0.30,
+          xRatio: 0.20,
+          yRatio: 0.28,
           angle: -0.08,
-          clueSummary: "Vitrine aberta com chave original às 22h14; sem danos.",
-          previewSketch: "Fechadura intacta | Sensor aberto às 22h14.",
+          clueSummary: "Vestido azul e bolsa ficaram no camarim, mas sumiu um macacão da equipe técnica.",
+          previewSketch: "No local: Vestido azul e celular | Ausente: 01 macacão cinza + boné.",
+          secretClue: "Havia grampos de cabelo caídos atrás do biombo.",
           content:
-            "PERÍCIA INTERNA — GALERIA VALENÇA\n" +
-            "1. Vidro e dobradiças intactos.\n" +
-            "2. O cilindro não apresenta marcas de força.\n" +
-            "3. A trava eletrônica registrou abertura por chave às 22h14."
+            "INSPEÇÃO DO CAMARIM 01 — 21h25\n" +
+            "• Vestido azul de apresentação pendurado no cabide.\n" +
+            "• Bolsa pessoal com documentos e celular sobre a penteadeira.\n" +
+            "• Nota da camareira: 'Havia um macacão cinza e um boné da equipe técnica aqui às 20h55, mas sumiram.'"
         },
         {
           id: "DOC-02",
           stage: 1,
-          type: "PORTARIA",
-          title: "Livro de Chaves da Recepção",
+          type: "PORTARIA DE CARGA",
+          title: "Controle da Doca dos Fundos",
           visualStyle: "report",
           xRatio: 0.52,
-          yRatio: 0.26,
+          yRatio: 0.25,
           angle: 0.05,
-          clueSummary: "Chave reserva retirada às 22h10 sem assinatura.",
-          previewSketch: "22h10 — Chave Reserva Vitrine B — Retirada sem nome.",
+          clueSummary: "Entraram 5 técnicos da equipe de cenário, mas 6 pessoas saíram de boné às 21h08.",
+          previewSketch: "19h00: Entrada 5 técnicos | 21h08: Saída 6 pessoas com boné.",
+          secretClue: "A sexta pessoa usava sapatilhas pretas em vez de botas de trabalho!",
           content:
-            "CONTROLE DE CHAVES — 14/11\n" +
-            "19h30 | Chave Principal | Arthur Valença (Devolvida 20h05)\n" +
-            "22h10 | Chave Reserva Vitrine B | [Rubrica ilegível] (NÃO DEVOLVIDA)\n\n" +
-            "Nota do porteiro: 'Saí por 3 minutos às 22h09 para receber gelo na porta lateral.'"
+            "REGISTRO DA DOCA DE CARGA\n" +
+            "19h00 — Entrada: Equipe Cenário Norte (5 integrantes identificados).\n" +
+            "21h08 — Saída: 6 pessoas usando macacão cinza e boné abaixado empurrando baús vazios para a van externa."
         },
         {
           id: "DOC-03",
           stage: 1,
-          type: "BILHETE",
-          title: "Aviso da Manutenção",
+          type: "NOTA DE IMPRENSA",
+          title: "Álibi do Empresário Marcos",
           visualStyle: "note",
-          xRatio: 0.78,
-          yRatio: 0.34,
-          angle: 0.12,
-          clueSummary: "Queda rápida de luz no corredor B às 22h15.",
-          previewSketch: "Disjuntor do corredor B caiu às 22h15 por 40s.",
+          xRatio: 0.80,
+          yRatio: 0.32,
+          angle: 0.10,
+          clueSummary: "Marcos estava dando entrevista ao vivo no saguão às 21h10.",
+          previewSketch: "Entrevista no saguão principal durante todo o intervalo.",
+          secretClue: "Gravação da TV confirma presença de Marcos no saguão.",
           content:
-            "MANUTENÇÃO\nÀs 22h15 houve queda de energia apenas nas luzes do corredor B por 40 segundos."
+            "REGISTRO DO SAGUÃO PRINCIPAL\n" +
+            "Das 21h02 às 21h18, o empresário Marcos concedeu entrevista ao vivo para a imprensa cultural sobre a turnê de Helena."
         },
         {
           id: "DOC-04",
           stage: 2,
           type: "DEPOIMENTO",
-          title: "Declaração de Beatriz Lima",
+          title: "Declaração da Maquiadora Júlia",
           visualStyle: "report",
-          xRatio: 0.25,
+          xRatio: 0.22,
           yRatio: 0.65,
           angle: 0.06,
-          clueSummary: "Beatriz jura que não saiu do laboratório entre 22h00 e 22h45.",
-          previewSketch: "Depoimento: Beatriz Lima (Restauradora)",
+          clueSummary: "Júlia afirma que não voltou ao Camarim 01 após as 20h15.",
+          previewSketch: "Depoimento: Júlia Mendes (Maquiadora).",
+          secretClue: "Júlia parecia nervosa e olhava o relógio repetidamente.",
           content:
-            "DEPOIMENTO DE BEATRIZ LIMA\n" +
-            "'Passei a noite toda no laboratório do subsolo. Entre 22h00 e 22h45 não subi ao andar da exposição em nenhum momento.'"
+            "DEPOIMENTO DE JÚLIA MENDES\n" +
+            "'Retoquei a maquiagem da Helena antes do primeiro ato às 20h15. Depois disso subi para o camarim coletivo e não voltei mais ao Camarim 01.'"
         },
         {
           id: "DOC-05",
           stage: 2,
-          type: "RECIBO FISCAL",
-          title: "Comprovante Café Esquina",
+          type: "RECIBO INTERNO",
+          title: "Retirada no Almoxarifado",
           visualStyle: "receipt",
           xRatio: 0.52,
           yRatio: 0.68,
           angle: -0.07,
-          clueSummary: "Arthur Valença estava comprando café fora do prédio às 22h12.",
-          previewSketch: "CAFÉ ESQUINA — 22:12 — Cartão A. Valença.",
+          clueSummary: "Júlia retirou um macacão cinza tamanho P e um boné às 20h55.",
+          previewSketch: "Almoxarifado — 20h55 — 01 Macacão Tam. P — Assinado: Júlia M.",
+          secretClue: "Assinatura conferida com o crachá de Júlia Mendes.",
           content:
-            "CAFÉ ESQUINA LTDA\nData: 14/11 — 22:12:44\n2x Espresso Duplo — Pago por ARTHUR VALENÇA."
+            "CONTROLE DO ALMOXARIFADO DO TEATRO\n" +
+            "Hora: 20h55\n" +
+            "Item retirado: 01 Macacão Cinza (Tam. P) + 01 Boné\n" +
+            "Responsável pela assinatura: Júlia Mendes."
         },
         {
           id: "DOC-06",
           stage: 2,
-          type: "CONTROLE DE ACESSO",
-          title: "Catraca do Laboratório",
+          type: "MENSAGEM",
+          title: "SMS no Celular de Helena",
           visualStyle: "card",
-          xRatio: 0.78,
+          xRatio: 0.80,
           yRatio: 0.64,
           angle: -0.04,
-          clueSummary: "Crachá de Beatriz saiu do laboratório às 22h08 e voltou às 22h21.",
-          previewSketch: "LOG SUBSOLO: 22:08 SAÍDA (B.LIMA) | 22:21 ENTRADA (B.LIMA)",
+          clueSummary: "Mensagem de Júlia às 20h58 avisando que deixou o uniforme atrás do biombo.",
+          previewSketch: "SMS 20h58 (Júlia): 'Deixei a roupa atrás do biombo. Boa viagem!'",
+          secretClue: "Mensagem apagada da tela inicial, mas visível nas notificações.",
           content:
-            "SISTEMA DE ACESSO — SUBSOLO\n" +
-            "21h40 | ENTRADA | Crachá #07 - Beatriz Lima\n" +
-            "22h08 | SAÍDA   | Crachá #07 - Beatriz Lima\n" +
-            "22h21 | ENTRADA | Crachá #07 - Beatriz Lima"
+            "MENSAGEM RECEBIDA (20h58)\n" +
+            "Remetente: Júlia (Maquiadora)\n" +
+            "Texto: 'Deixei o macacão e o boné atrás do biombo do seu camarim. A equipe sai às 21h08. Boa viagem!'"
         },
         {
           id: "DOC-07",
           stage: 3,
-          type: "FICHA DE ANÁLISE",
-          title: "Nota Técnica de Lupa",
-          visualStyle: "photo",
-          xRatio: 0.36,
-          yRatio: 0.46,
-          angle: -0.11,
-          clueSummary: "Gravação a laser moderna no interior do relógio prova que é réplica.",
-          previewSketch: "MACROFOTO: Gravação a laser moderna na engrenagem.",
+          type: "CARTA ESCONDIDA",
+          title: "Envelope dentro da Partitura",
+          visualStyle: "note",
+          xRatio: 0.35,
+          yRatio: 0.45,
+          angle: -0.10,
+          clueSummary: "Carta de Gabriel, irmão de Helena, pedindo para vê-la no porto antes de embarcar.",
+          previewSketch: "Carta manuscrita: 'Helena, sou eu, Gabriel. Meu navio zarpa à meia-noite...'",
+          secretClue: "Carimbo postal do Porto de Paranaguá datado de hoje.",
           content:
-            "EXAME MICROSCÓPICO — 21h55\n" +
-            "Ao revisar as fotos do Cronógrafo Imperial antes de emitir o certificado, notei uma gravação feita a laser moderno na tampa interna. A peça é uma réplica!"
+            "CARTA ENCONTRADA ENTRE AS FOLHAS DE CHOPIN\n\n" +
+            "'Querida irmã, sei que dez anos sem notícias é tempo demais. Estou trabalhando como médico em um navio humanitário que atracou hoje no Porto de Paranaguá e zarpa à meia-noite.\n" +
+            "Se quiser me dar um abraço antes da partida, estarei no Pier 03 até as 23h45. — Gabriel.'"
         },
         {
           id: "DOC-08",
           stage: 3,
-          type: "RASCUNHO",
-          title: "Bilhete na Lixeira do Subsolo",
-          visualStyle: "note",
-          xRatio: 0.65,
-          yRatio: 0.47,
-          angle: 0.09,
-          clueSummary: "Beatriz escreveu que precisava tirar a peça falsa antes do leilão.",
-          previewSketch: "Rascunho: 'Se o leilão começar com uma falsificação...'",
+          type: "PASSAGEM",
+          title: "Canhoto Encontrado na Doca",
+          visualStyle: "receipt",
+          xRatio: 0.67,
+          yRatio: 0.46,
+          angle: 0.08,
+          clueSummary: "Passagem executiva para Paranaguá às 21h30.",
+          previewSketch: "Viação Litoral — Saída 21h30 — Destino: Terminal Portuário.",
+          secretClue: "Comprada no cartão corporativo de Júlia Mendes.",
           content:
-            "RASCUNHO MANUSCRITO\n" +
-            "'Se o leilão começar à meia-noite com uma falsificação na vitrine, o nome da galeria estará arruinado. Vou retirar o relógio e trancá-lo no cofre do subsolo até amanhã.'"
+            "VIAÇÃO LITORAL EXPRESS\n" +
+            "Embarque: 21h30 (Rodoviária Central, a 5 min do teatro)\n" +
+            "Destino: Porto de Paranaguá (Chegada prevista: 23h10)."
         }
       ],
 
       finaleStory:
-        "Às 21h55, a restauradora Beatriz Lima descobriu que o Cronógrafo Imperial tinha gravações a laser modernas — era uma réplica.\n\n" +
-        "Para evitar um escândalo no leilão da meia-noite, ela saiu do laboratório às 22h08, pegou a chave reserva na recepção às 22h10, abriu a vitrine às 22h14 e guardou a peça no cofre do subsolo.",
+        "Pouco antes do concerto, Helena recebeu uma carta de seu irmão Gabriel, desaparecido há 10 anos, avisando que seu navio partiria do Porto de Paranaguá à meia-noite.\n\n" +
+        "Sabendo que seu empresário tentaria impedi-la de abandonar o show, Helena pediu ajuda à maquiadora Júlia, que pegou um macacão técnico às 20h55. No intervalo, Helena trocou de roupa e saiu misturada aos carregadores às 21h08 para pegar o ônibus das 21h30 rumo ao porto.",
       finaleRecapPoints: [
-        "DOC-01 e DOC-02: Chave reserva usada às 22h14 sem arrombamento.",
-        "DOC-05: Inocentou o curador Arthur Valença (estava no café às 22h12).",
-        "DOC-04 e DOC-06: Desmentiram o álibi de Beatriz entre 22h08 e 22h21.",
-        "DOC-07 e DOC-08: Revelaram que ela escondeu o relógio para evitar o leilão de uma réplica."
+        "DOC-01 e DOC-02: Mostraram a saída de uma sexta pessoa usando sapatilhas junto com a equipe de cenário.",
+        "DOC-04, DOC-05 e DOC-06: Provaram que Júlia pegou o uniforme e organizou a fuga.",
+        "DOC-07 e DOC-08: Revelaram a carta do irmão Gabriel e a viagem até Paranaguá."
       ]
     },
 
     // ========================================================================
-    // CASO 3: DIFÍCIL (3 Etapas com pistas falsas e cruzamento complexo)
+    // CASO 3: DIFÍCIL (4 Etapas, 10 Documentos + Pistas Falsas)
     // ========================================================================
     {
       id: "caso-dificil",
       difficulty: "Difícil",
       difficultyClass: "diff-dificil",
-      estimatedTime: "15–20 min",
+      estimatedTime: "22 min",
       caseCode: "EXPEDIENTE #03-D",
-      title: "O Enigma do Expresso Noturno",
+      title: "O Enigma da Ilha das Brumas",
       shortDescription:
-        "Uma maleta diplomática lacrada é trocada por uma idêntica cheia de livros antigos dentro de um trem noturno entre Curitiba e Morretes.",
+        "Durante uma tempestade que isolou uma pousada histórica numa ilha, o historiador Dr. Renato desaparece junto com o mapa original da fundação da cidade.",
       finaleMessage:
-        "Simplesmente brilhante! Você filtrou pistas falsas, cruzou horários de vagões e desvendou o caso mais difícil do dossiê.",
-      initialSummaryTitle: "Ocorrência: Troca da Maleta no Trem Serra Verde",
+        "Diana, você completou os três expedientes com maestria absoluta! Cruzou marés, sinais de rádio, falsas pistas e salvou a história da Ilha das Brumas. Parabéns, detetive!",
+      initialSummaryTitle: "Ocorrência: Desaparecimento na Pousada Farol Velho",
       initialSummaryText:
-        "Local: Trem Noturno Especial — Vagão Executivo 02.\n" +
-        "Data: Sábado, 22 de novembro.\n\n" +
-        "O arquivista Dr. Otávio Mendes transportava documentos históricos raros em uma maleta de couro marrom com iniciais 'O.M.' no bagageiro acima de sua poltrona (Assento 14).\n\n" +
-        "Ao chegar ao destino às 23h30, a maleta ainda estava lá com o cadeado fechado, mas continha apenas enciclopédias antigas. Quatro passageiros estavam no vagão: Sofia (jornalista, Assento 12), Rafael (fotógrafo, Assento 16), Helena (botânica, Assento 04) e o comissário Jorge.\n\n" +
-        "Atenção: nem todas as pistas neste arquivo levam ao culpado.",
+        "Local: Ilha das Brumas — Pousada Farol Velho.\n" +
+        "Data: Domingo, 03 de dezembro.\n\n" +
+        "Uma tempestade cortou o sinal de celular e suspendeu todas as balsas às 19h00. Às 22h30, os hóspedes notaram que o historiador Dr. Renato Vasconcelos havia desaparecido de seu quarto no segundo andar.\n\n" +
+        "Estavam na pousada: Ivo (barqueiro do cais principal), Lívia (dona da pousada), Caio (fotógrafo) e Nora (restauradora).\n\n" +
+        "Atenção: há pistas falsas espalhadas para despistar sua investigação!",
 
       stages: [
         {
           id: 1,
-          envelopeLabel: "Envelope 01: O Vagão",
-          title: "Etapa 1 — A Janela de Oportunidade",
-          objective: "Determine em qual momento exato o Dr. Otávio deixou a maleta sem vigilância e quem circulou pelo corredor.",
-          question: "Em qual intervalo de tempo a troca das maletas pôde ser realizada?",
+          envelopeLabel: "Envelope 01: A Ilha Isolada",
+          title: "Etapa 1 — Como ele deixou a ilha?",
+          objective: "Determine como alguém saiu da ilha se o cais principal estava bloqueado e vigiado.",
+          question: "Qual meio foi utilizado para sair da Ilha das Brumas durante a tempestade?",
           options: [
-            { id: "a", text: "Entre 21h10 e 21h25, quando o trem parou na estação intermediária de Marumbi." },
-            { id: "b", text: "Entre 21h42 e 21h54, enquanto Dr. Otávio foi ao vagão-restaurante." },
-            { id: "c", text: "Às 22h30, durante a verificação de bilhetes no túnel." }
+            { id: "a", text: "A lancha rápida do cais principal, enquanto o barqueiro Ivo dormia." },
+            { id: "b", text: "O bote a remo da Enseada Sul, aproveitando a janela da maré baixa às 21h15." },
+            { id: "c", text: "Ele nunca saiu da ilha; subiu ao topo do farol para esperar o amanhecer." }
           ],
+          proofDocId: "DOC-02",
           allowTextInput: false,
           correctOptionId: "b",
-          hint: "Compare a comanda do vagão-restaurante (DOC-02) com o relato do comissário (DOC-01). Ignore o bilhete da estação Marumbi se o horário não bater.",
-          successFeedback: "Certeiro! A comanda mostra que Dr. Otávio pediu chá no vagão-restaurante às 21h44 e voltou às 21h54 — exatamente os 12 minutos em que o bagageiro ficou sozinho."
+          hint: "Cruze a tábua de marés (DOC-02) com o relatório da Enseada Sul (DOC-01). Use a lupa no bilhete do farol (DOC-03) para confirmar se é pista falsa!",
+          successFeedback: "Brilhante! O farol estava lacrado por fora, mas na Enseada Sul a maré baixa às 21h15 acalmou o canal estreito de 400m até o continente."
         },
         {
           id: 2,
-          envelopeLabel: "Envelope 02: Os Suspeitos",
-          title: "Etapa 2 — Eliminando Pistas Falsas",
-          objective: "Analise os registros de Wi-Fi, o recibo da bagagem e os depoimentos para descobrir quem realmente esteve perto do Assento 14.",
-          question: "Qual passageiro teve acesso ao bagageiro do Assento 14 entre 21h42 e 21h54?",
+          envelopeLabel: "Envelope 02: Os Álibis",
+          title: "Etapa 2 — Quem ajudou na travessia?",
+          objective: "Compare os registros do rádio amador, as fotos digitais e o relato do jantar.",
+          question: "Qual pessoa na pousada articulou a fuga e chamou transporte no continente?",
           options: [
-            { id: "a", text: "Sofia (Assento 12), pois saiu do assento para atender uma ligação." },
-            { id: "b", text: "Rafael (Assento 16), pois seu álibi do vagão-bar é falso." },
-            { id: "c", text: "Helena (Assento 04), que carregava uma maleta idêntica despachada no embarque." }
+            { id: "a", text: "Caio (fotógrafo), que saiu da sala de jantar para fotografar os raios." },
+            { id: "b", text: "Nora (restauradora), que deixou o jantar às 21h00 e usou o rádio VHF da despensa." },
+            { id: "c", text: "Lívia (dona da pousada), que possuía a chave da Enseada Sul." }
           ],
+          proofDocId: "DOC-06",
           allowTextInput: false,
-          correctOptionId: "c",
-          hint: "Verifique o comprovante de excesso de bagagem (DOC-05) e o registro de conexão do roteador do vagão (DOC-06). Veja onde cada pessoa estava conectada às 21h48!",
-          successFeedback: "Excelente dedução! Sofia estava conectada ao Wi-Fi do vagão panorâmico (na frente do trem) das 21h35 às 22h05, e Rafael estava mesmo no bar. Já Helena embarcou com duas malas pesadas e permaneceu no Vagão 02."
+          correctOptionId: "b",
+          hint: "Veja o registro do rádio VHF (DOC-06) e verifique a foto de Caio (DOC-05) que comprova o álibi de Lívia.",
+          successFeedback: "Certeiro! A foto de Caio às 21h12 mostra Lívia no salão. Apenas Nora saiu às 21h00 e transmitiu pelo rádio às 21h05."
         },
         {
           id: 3,
-          envelopeLabel: "Envelope 03: O Cúmplice",
-          title: "Etapa 3 — A Peça Final do Quebra-Cabeça",
-          objective: "Examine o telegrama cifrado e a etiqueta da enciclopédia para descobrir como Helena sabia qual cadeado abrir e para quem trabalhava.",
-          question: "Como a maleta trocada tinha exatamente o mesmo cadeado e as iniciais 'O.M.'?",
+          envelopeLabel: "Envelope 03: O Desvio",
+          title: "Etapa 3 — Eliminando a Suspeita de Roubo",
+          objective: "Analise a proposta comercial encontrada na mala e a carta judicial para entender o que estava em jogo.",
+          question: "Por que havia uma proposta milionária de compra no quarto de Renato?",
           options: [
-            { id: "a", text: "Helena comprou a maleta na mesma loja minutos antes do trem partir." },
-            { id: "b", text: "O próprio comissário Jorge fabricou a réplica durante a viagem." },
-            { id: "c", text: "A troca foi planejada com antecedência usando o código do cadeado anotado na agenda perdida de Otávio." }
+            { id: "a", text: "Renato aceitou vender o mapa para a Construtora Horizonte." },
+            { id: "b", text: "Renato recusou a oferta da construtora, que ameaçava tomar a pousada de Lívia na segunda-feira." },
+            { id: "c", text: "O documento pertencia ao fotógrafo Caio." }
           ],
+          proofDocId: "DOC-08",
           allowTextInput: false,
-          correctOptionId: "c",
-          hint: "Leia a etiqueta da enciclopédia (DOC-07) e o bilhete encontrado no bolso da poltrona 04 (DOC-08).",
-          successFeedback: "Magistral! Os números '4-1-9' rabiscados no bilhete eram a combinação do cadeado de Otávio, anotada quando ele esqueceu sua agenda no museu dias antes."
+          correctOptionId: "b",
+          hint: "Leia a carta de recusa rasgada (DOC-08) e a notificação de despejo (DOC-07).",
+          successFeedback: "Isso mesmo! A proposta de compra era uma tentativa de suborno que Renato recusou — por isso a construtora entrou com pedido de despejo contra Lívia."
+        },
+        {
+          id: 4,
+          envelopeLabel: "Envelope 04: A Verdade",
+          title: "Etapa 4 — O Destino Final do Mapa",
+          objective: "Leia o bilhete deixado na bancada de restauração para concluir o caso.",
+          question: "Para onde Nora e Renato levaram o mapa original da fundação?",
+          options: [
+            { id: "a", text: "Para o museu marítimo da capital, para leilão público." },
+            { id: "b", text: "Direto para o Cartório Central do continente, para autenticar a escritura de Lívia antes das 09h00." },
+            { id: "c", text: "Para o banco local, para guardar em cofre particular." }
+          ],
+          proofDocId: "DOC-10",
+          allowTextInput: false,
+          correctOptionId: "b",
+          hint: "Examine o bilhete final na mesa de restauração (DOC-10) com a Lupa Forense.",
+          successFeedback: "Magistral, Diana! Eles arriscaram a travessia na maré baixa para registrar o brasão original do mapa no cartório antes do prazo de despejo!"
         }
       ],
 
@@ -437,139 +541,178 @@ const GAME_COLLECTION = {
         {
           id: "DOC-01",
           stage: 1,
-          type: "RELATÓRIO DE BORDO",
-          title: "Depoimento do Comissário Jorge",
+          type: "RELATÓRIO DE CAMPO",
+          title: "Inspeção da Enseada Sul",
           visualStyle: "report",
-          xRatio: 0.20,
+          xRatio: 0.18,
           yRatio: 0.25,
           angle: -0.07,
-          clueSummary: "Dr. Otávio só deixou sua poltrona uma vez durante toda a viagem.",
-          previewSketch: "Vagão Executivo 02 — Assento 14 (Dr. Otávio).",
+          clueSummary: "O bote a remo da Enseada Sul sumiu e há marcas de arrasto na areia molhada.",
+          previewSketch: "Casa de Barcos Sul: Cadeado aberto | Bote nº 02 ausente.",
+          secretClue: "Dois pares de pegadas embarcaram no bote: um masculino e um feminino.",
           content:
-            "RELATÓRIO DO COMISSÁRIO JORGE\n" +
-            "'Na parada em Marumbi (21h10), ninguém embarcou ou desembarcou do Vagão 02, e Dr. Otávio permaneceu dormindo em sua poltrona.\n" +
-            "Ele só levantou mais tarde para ir tomar um chá no vagão-restaurante.'"
+            "VERIFICAÇÃO COSTEIRA — 23h00\n" +
+            "1. No cais principal (Norte), todas as lanchas estão atracadas e o barqueiro Ivo permaneceu na guarita desde as 18h30.\n" +
+            "2. Na Enseada Sul (protegida do vento), o bote a remo desapareceu e há sulcos recentes na areia rumo ao canal."
         },
         {
           id: "DOC-02",
           stage: 1,
-          type: "COMANDA",
-          title: "Ticket do Vagão-Restaurante",
-          visualStyle: "receipt",
+          type: "BOLETIM MARÍTIMO",
+          title: "Tábua de Marés — 03/12",
+          visualStyle: "card",
           xRatio: 0.50,
           yRatio: 0.24,
           angle: 0.04,
-          clueSummary: "Dr. Otávio esteve no restaurante entre 21h42 e 21h54.",
-          previewSketch: "Mesa 03 — Entrada 21h42 | Fechamento 21h54 — 1x Chá de Camomila.",
+          clueSummary: "Às 21h15 ocorreu o pico de maré baixa, tornando o Canal Sul navegável a remo.",
+          previewSketch: "21h15: Maré Baixa (0.2m) — Canal Sul calmo por 30 minutos.",
+          secretClue: "Distância de travessia no Canal Sul na maré baixa: apenas 400 metros.",
           content:
-            "SERVIÇO DE BORDO — VAGÃO RESTAURANTE\n" +
-            "Abertura da mesa: 21h42\n" +
-            "Pedido: 01x Chá de Camomila + Biscoitos\n" +
-            "Pagamento em dinheiro: 21h54 (Assento 14 - Vagão 02)."
+            "MARINHA — PREVISÃO DE MARÉS\n" +
+            "18h00 — Maré Alta (2.1m) — Ondas fortes no cais Norte.\n" +
+            "21h15 — Maré Baixa (0.2m) — Águas calmas no Canal Sul até o continente."
         },
         {
           id: "DOC-03",
           stage: 1,
-          type: "PISTA FALSA / BILHETE",
-          title: "Recibo da Estação Marumbi",
+          type: "BILHETE SUSPEITO",
+          title: "Anotação sobre o Farol",
           visualStyle: "note",
-          xRatio: 0.80,
-          yRatio: 0.28,
+          xRatio: 0.82,
+          yRatio: 0.27,
           angle: 0.11,
-          clueSummary: "Um cartão postal carimbado em Marumbi às 21h15 (apenas distração).",
-          previewSketch: "Postal turístico de Marumbi — 21h15.",
+          clueSummary: "Bilhete mencionando o farol (pista falsa — a porta estava lacrada por fora).",
+          previewSketch: "Papel: 'Subir ao topo do farol às 22h'.",
+          secretClue: "PISTA FALSA: Teias de aranha intactas na fechadura externa do farol!",
           content:
-            "CARTÃO POSTAL ENCONTRADO NO LIXO\n" +
-            "Carimbo da Estação Marumbi, 21h15. Pertencia a um turista do Vagão 05."
+            "BILHETE ENCONTRADO NO CORREDOR\n" +
+            "'Encontre-me no topo do farol às 22h.'\n" +
+            "Observação: A porta de ferro do farol estava trancada pelo lado de fora."
         },
         {
           id: "DOC-04",
           stage: 2,
           type: "DEPOIMENTO",
-          title: "Relato de Sofia (Assento 12)",
+          title: "Relato de Lívia (Dona da Pousada)",
           visualStyle: "report",
           xRatio: 0.20,
-          yRatio: 0.62,
+          yRatio: 0.64,
           angle: 0.06,
-          clueSummary: "Sofia admite ter saído do assento, mas afirma ter ido para o vagão da frente.",
-          previewSketch: "Depoimento: Sofia Almeida (Jornalista).",
+          clueSummary: "Lívia serviu o jantar das 20h30 às 21h40; Nora saiu da mesa às 21h00.",
+          previewSketch: "Jantar: Lívia, Caio e Ivo presentes | Nora saiu às 21h00.",
+          secretClue: "A chave reserva da Enseada Sul ficava pendurada na cozinha.",
           content:
-            "DEPOIMENTO DE SOFIA ALMEIDA\n" +
-            "'Saí do Assento 12 por volta das 21h35 porque o sinal de internet estava ruim. Fui até o Vagão Panorâmico (na frente do trem) enviar uma matéria e só voltei depois das 22h00.'"
+            "DEPOIMENTO DE LÍVIA ANDRADE\n" +
+            "'Fiquei servindo o jantar das 20h30 até 21h40 junto com Caio e Ivo. Apenas Nora disse que estava com dor de cabeça e saiu às 21h00.'"
         },
         {
           id: "DOC-05",
           stage: 2,
-          type: "TICKET DE BAGAGEM",
-          title: "Comprovante de Embarque — Assento 04",
-          visualStyle: "receipt",
+          type: "METADADOS DE FOTO",
+          title: "Câmera Digital de Caio",
+          visualStyle: "photo",
           xRatio: 0.50,
-          yRatio: 0.66,
+          yRatio: 0.67,
           angle: -0.06,
-          clueSummary: "Helena embarcou com uma maleta rígida extra pesando 6,5 kg.",
-          previewSketch: "Bagagem de mão extra: 6,5 kg — Passageira Helena (Poltrona 04).",
+          clueSummary: "Foto tirada às 21h12 na varanda norte mostra Lívia no salão ao fundo.",
+          previewSketch: "EXIF IMG_409: 21h12 — Varanda Norte.",
+          secretClue: "Confirma álibi duplo de Caio e Lívia às 21h12.",
           content:
-            "CONTROLE DE EMBARQUE — CURITIBA\n" +
-            "Passageira: Helena Vasconcelos (Vagão 02, Poltrona 04)\n" +
-            "Volume de mão declarado: 01 mochila + 01 maleta de couro pesada (6,5 kg — compatível com livros)."
+            "ANÁLISE DA CÂMERA DE CAIO\n" +
+            "Foto IMG_409 (21h12) registra os raios no mar e mostra Lívia servindo café no salão ao fundo."
         },
         {
           id: "DOC-06",
           stage: 2,
-          type: "LOG TÉCNICO",
-          title: "Roteador Wi-Fi dos Vagões",
+          type: "LOG DE RÁDIO",
+          title: "Transceptor VHF da Despensa",
           visualStyle: "card",
           xRatio: 0.80,
-          yRatio: 0.62,
+          yRatio: 0.63,
           angle: -0.04,
-          clueSummary: "Confirma que o notebook de Sofia estava no Vagão Panorâmico às 21h48.",
-          previewSketch: "ROUTER-PANORAMICO: Dispositivo 'Sofia-Mac' ativo 21h36–22h03.",
+          clueSummary: "Transmissão feita às 21h05 pedindo um carro no pier do continente às 21h40.",
+          previewSketch: "RÁDIO Canal 16 — 21h05 — Voz feminina solicita carro no continente.",
+          secretClue: "Frequência sintonizada por Nora (única com licença de rádio amador).",
           content:
-            "REGISTRO DE REDE INTERNA DO TREM\n" +
-            "Antena Vagão Panorâmico (Frente): 'Sofia-Mac' conectado de 21h36 às 22h03.\n" +
-            "Antena Vagão Restaurante (Fundos): 'Rafael-Phone' conectado de 21h30 às 21h58."
+            "HISTÓRICO DO RÁDIO DE EMERGÊNCIA\n" +
+            "21h05 — Transmissão enviada para o posto costeiro do continente:\n" +
+            "'Peçam para o carro esperar no pier sul às 21h40. Precisamos chegar ao cartório central antes das 08h00.'"
         },
         {
           id: "DOC-07",
           stage: 3,
-          type: "OBJETO ENCONTRADO",
-          title: "Etiqueta dentro da Enciclopédia",
-          visualStyle: "photo",
-          xRatio: 0.35,
+          type: "NOTIFICAÇÃO JUDICIAL",
+          title: "Ordem de Despejo da Pousada",
+          visualStyle: "report",
+          xRatio: 0.25,
           yRatio: 0.44,
-          angle: -0.10,
-          clueSummary: "Os livros colocados na maleta falsa pertenciam ao acervo particular de Helena.",
-          previewSketch: "Ex-Libris carimbado na contracapa: 'Biblioteca H. Vasconcelos'.",
+          angle: -0.09,
+          clueSummary: "Construtora tomaria a pousada na segunda-feira às 09h00 sem a escritura original.",
+          previewSketch: "Prazo final: Segunda-feira às 09h00 — Reintegração de posse.",
+          secretClue: "Assinado pelo advogado da Construtora Horizonte.",
           content:
-            "EXAME DAS ENCICLOPÉDIAS DA MALETA TROCADA\n" +
-            "Na página 3 do Volume II há um carimbo apagado: 'Pertence a H. Vasconcelos — Acervo Botânico'."
+            "NOTIFICAÇÃO EXTRAJUDICIAL\n" +
+            "Destinatária: Lívia Andrade (Pousada Farol Velho)\n" +
+            "Sem a apresentação do Mapa Imperial de 1842 que comprova a doação das terras à família Andrade, a posse passará à Construtora Horizonte na segunda às 09h00."
         },
         {
           id: "DOC-08",
           stage: 3,
-          type: "ANOTAÇÃO",
-          title: "Papel na Poltrona 04",
+          type: "CARTA RASGADA",
+          title: "Rascunho na Lixeira de Renato",
           visualStyle: "note",
-          xRatio: 0.66,
+          xRatio: 0.52,
           yRatio: 0.45,
-          angle: 0.08,
-          clueSummary: "Anotação com a combinação '4-1-9' e menção à agenda esquecida de Otávio.",
-          previewSketch: "Bilhete: 'Combinação da agenda do museu: 4-1-9. Trocar assim que ele for ao restaurante.'",
+          angle: 0.05,
+          clueSummary: "Renato recusou oferta de dinheiro da construtora para esconder o mapa.",
+          previewSketch: "Rascunho: 'Recuso sua oferta. O mapa pertence à família de Lívia.'",
+          secretClue: "Prova que Renato não fugiu para vender o mapa.",
           content:
-            "BILHETE AMASSADO NO ASSENTO 04\n\n" +
-            "'Monograma O.M. gravado conforme foto da agenda que Otávio esqueceu no arquivo semana passada. Código do cadeado: 4-1-9. Fazer a troca assim que ele for ao restaurante.'"
+            "RESPOSTA DE DR. RENATO À CONSTRUTORA\n" +
+            "'Não aceitarei um centavo para omitir este documento. O brasão sob o verniz prova que a ilha pertence à família Andrade.'"
+        },
+        {
+          id: "DOC-09",
+          stage: 4,
+          type: "LAUDO DE RESTAURO",
+          title: "Ficha Técnica do Mapa de 1842",
+          visualStyle: "photo",
+          xRatio: 0.36,
+          yRatio: 0.34,
+          angle: -0.05,
+          clueSummary: "Raios-X revelaram o selo real de doação das terras oculto sob verniz antigo.",
+          previewSketch: "Imagem UV: Selo Imperial visível no canto inferior.",
+          secretClue: "Autenticado por Nora e Renato às 20h15.",
+          content:
+            "EXAME DE RESTAURAÇÃO — NORA & RENATO\n" +
+            "Sob luz ultravioleta, o canto inferior do mapa revelou o selo imperial intacto nomeando os ancestrais de Lívia Andrade."
+        },
+        {
+          id: "DOC-10",
+          stage: 4,
+          type: "BILHETE FINAL",
+          title: "Recado na Bancada do Subsolo",
+          visualStyle: "note",
+          xRatio: 0.72,
+          yRatio: 0.44,
+          angle: 0.08,
+          clueSummary: "Nora e Renato partiram para o Cartório Central do continente antes das 09h00.",
+          previewSketch: "Bilhete: 'Vamos levar o mapa ao Cartório Central antes das 09h00!'",
+          secretClue: "Escrito às 21h08 logo antes de descerem à Enseada Sul.",
+          content:
+            "BILHETE DE RENATO E NORA PARA LÍVIA\n\n" +
+            "'Lívia, você jamais nos deixaria atravessar o canal nesta chuva. Estamos levando o mapa original direto ao Cartório Central do continente para registrar sua escritura antes das 09h00 de segunda. Voltamos amanhã ao meio-dia!'"
         }
       ],
 
       finaleStory:
-        "Dias antes da viagem, o Dr. Otávio esqueceu sua agenda no arquivo histórico onde Helena Vasconcelos pesquisava. Ela fotografou os detalhes da maleta e anotou a combinação do cadeado (4-1-9).\n\n" +
-        "Helena mandou gravar as iniciais 'O.M.' em uma maleta idêntica, preencheu-a com 6,5 kg de enciclopédias de seu próprio acervo e embarcou na Poltrona 04.\n\n" +
-        "Quando Dr. Otávio foi ao vagão-restaurante entre 21h42 e 21h54 (enquanto Sofia estava no vagão panorâmico e Rafael no bar), Helena aproveitou os 12 minutos para trocar as maletas no bagageiro sem despertar suspeitas.",
+        "Ao restaurar o Mapa Imperial de 1842, o Dr. Renato e Nora descobriram sob luz ultravioleta o selo real que provava que a família de Lívia era a legítima dona da Ilha das Brumas — salvando a pousada de ser tomada pela Construtora Horizonte na manhã seguinte.\n\n" +
+        "Como a tempestade suspendeu as balsas, Nora deixou o jantar às 21h00, chamou um carro pelo rádio VHF às 21h05, pegou a chave da Enseada Sul e atravessou o canal calmo com Renato na maré baixa das 21h15 rumo ao Cartório Central do continente.",
       finaleRecapPoints: [
-        "DOC-01 e DOC-02: Definiram a janela exata do crime (21h42 às 21h54).",
-        "DOC-04 e DOC-06: Provaram pelo roteador Wi-Fi que Sofia e Rafael estavam em outros vagões.",
-        "DOC-05 e DOC-07: Ligaram os 6,5 kg de livros da maleta falsa ao acervo de Helena.",
-        "DOC-08: Explicou como ela replicou as iniciais e a senha 4-1-9 da agenda perdida."
+        "DOC-01 e DOC-02: Mostraram a travessia pelo Canal Sul aproveitando a maré baixa das 21h15.",
+        "DOC-04, DOC-05 e DOC-06: Provaram o álibi de Lívia e Caio e identificaram Nora no rádio VHF.",
+        "DOC-07 e DOC-08: Mostraram que Renato recusou o suborno da construtora.",
+        "DOC-09 e DOC-10: Confirmaram a autenticidade do mapa e a ida ao Cartório Central."
       ]
     }
   ]

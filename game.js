@@ -1,30 +1,11 @@
 /**
  * ============================================================================
  * MOTOR DO JOGO INVESTIGATIVO — VERSÃO AVANÇADA PARA DIANA
- * Inclui: Lupa Forense, Fios Manuais, Prova Documental e Credibilidade
+ * Inclui: Lupa Forense por documento, Fios Manuais, Prova Documental e Credibilidade
  * ============================================================================
  */
 
-const STORAGE_KEY = "dossie_diana_save_v3";
-
-// Mapeamento dos documentos-prova esperados em cada etapa de cada caso
-const STAGE_PROOF_DOCS = {
-  "caso-facil": { 1: "DOC-01", 2: "DOC-03" },
-  "caso-medio": { 1: "DOC-02", 2: "DOC-05", 3: "DOC-07" },
-  "caso-dificil": { 1: "DOC-02", 2: "DOC-06", 3: "DOC-08" }
-};
-
-// Detalhes ocultos revelados apenas ao passar a Lupa Forense sobre o documento
-const HIDDEN_LUPA_CLUES = {
-  "DOC-01": "Marca de sola na escotilha interna do duto!",
-  "DOC-02": "Pegadas seguem para o sul sem retorno.",
-  "DOC-03": "Tinta ainda fresca — escrito às 00h42.",
-  "DOC-04": "Canhoto rasgado com pressa no embarque.",
-  "DOC-05": "Assinatura feita às 20h55 por Júlia M.",
-  "DOC-06": "Remetente apagado parcialmente: '...Pier 03'",
-  "DOC-07": "Selo de cera dobrado dentro da partitura.",
-  "DOC-08": "Horário compatível com a maré de 21h15."
-};
+const STORAGE_KEY = "dossie_diana_save_v4";
 
 let appState = {
   screen: "intro",
@@ -242,7 +223,7 @@ function getActiveCaseState() {
       examinedDocs: [],
       discoveredSecrets: [],
       savedClues: [],
-      customThreads: [], // Array de pares [docId1, docId2]
+      customThreads: [],
       credibility: 3,
       cooldownUntil: 0,
       selectedDocId: null,
@@ -325,7 +306,7 @@ function renderCasesHub() {
       </div>
       <div>
         <div class="case-folder-meta">
-          <div><strong>Envelopes:</strong> ${totalStages} etapas</div>
+          <div><strong>Envelopes:</strong> ${totalStages} etapas (${caseItem.documents.length} evidências)</div>
           <div><strong>Status:</strong> ${statusText}</div>
         </div>
         <button class="btn-primary" style="width: 100%;">${buttonLabel}</button>
@@ -363,7 +344,7 @@ function openCase(caseId) {
 }
 
 // ============================================================================
-// FERRAMENTAS DA MESA (EXAMINAR / LUPA / FIOS)
+// FERRAMENTAS DA MESA
 // ============================================================================
 
 function setDeskTool(toolName) {
@@ -376,9 +357,9 @@ function setDeskTool(toolName) {
 
   const hintEl = document.getElementById("canvas-mode-hint");
   if (toolName === "inspect") {
-    hintEl.textContent = "💡 Modo Examinar: clique ou toque em qualquer documento na mesa para ler seu conteúdo.";
+    hintEl.textContent = "💡 Modo Examinar: clique em qualquer documento para ler. Use a Lupa Forense para revelar detalhes ocultos!";
   } else if (toolName === "magnifier") {
-    hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos para revelar anotações ocultas!";
+    hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos na mesa para revelar notas ocultas!";
   } else if (toolName === "thread") {
     hintEl.textContent = "🧵 Modo Conexão: clique no primeiro documento e depois no segundo para ligá-los.";
   }
@@ -453,7 +434,6 @@ function renderCurrentStagePanel() {
   if (!stage) return;
 
   const isCompleted = state.completedStages.includes(stage.id);
-  const expectedProof = getExpectedProofDoc(caseData, stage);
 
   document.getElementById("step-label").textContent =
     `ETAPA ${stage.id} DE ${caseData.stages.length}`;
@@ -463,7 +443,6 @@ function renderCurrentStagePanel() {
   document.getElementById("step-objective").textContent = stage.objective;
   document.getElementById("question-text").textContent = `1. ${stage.question}`;
 
-  // Alternativas
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
 
@@ -487,7 +466,7 @@ function renderCurrentStagePanel() {
     optionsContainer.appendChild(label);
   });
 
-  // Seletor de Prova Documental (Anti-Chute)
+  // Seletor de Prova Documental
   const proofSelect = document.getElementById("proof-doc-select");
   proofSelect.innerHTML = '<option value="">-- Selecione qual documento prova sua resposta --</option>';
   const availableDocs = getAvailableDocuments();
@@ -495,19 +474,17 @@ function renderCurrentStagePanel() {
     const opt = document.createElement("option");
     opt.value = doc.id;
     opt.textContent = `${doc.id} — ${doc.title}`;
-    if (isCompleted && doc.id === expectedProof) {
+    if (isCompleted && doc.id === stage.proofDocId) {
       opt.selected = true;
     }
     proofSelect.appendChild(opt);
   });
 
-  // Campo de texto opcional
   const textContainer = document.getElementById("text-answer-container");
   const textInput = document.getElementById("text-answer-input");
   textInput.value = "";
   textContainer.classList.toggle("hidden", !stage.allowTextInput);
 
-  // Feedback e Dicas
   const feedbackBox = document.getElementById("feedback-box");
   const hintBox = document.getElementById("hint-box");
   hintBox.textContent = `💡 Dica: ${stage.hint}`;
@@ -520,12 +497,6 @@ function renderCurrentStagePanel() {
   } else {
     feedbackBox.classList.add("hidden");
   }
-}
-
-function getExpectedProofDoc(caseData, stage) {
-  if (stage.proofDocId) return stage.proofDocId;
-  const map = STAGE_PROOF_DOCS[caseData.id];
-  return map ? map[stage.id] : null;
 }
 
 function checkCooldownTimer() {
@@ -576,11 +547,10 @@ function handleAnswerSubmit() {
   const selectedRadio = document.querySelector('input[name="stage-option"]:checked');
   const typedText = document.getElementById("text-answer-input").value.trim().toLowerCase();
   const selectedProof = document.getElementById("proof-doc-select").value;
-  const expectedProof = getExpectedProofDoc(caseData, stage);
+  const expectedProof = stage.proofDocId;
 
   const feedbackBox = document.getElementById("feedback-box");
 
-  // Validação de preenchimento
   if (!selectedRadio && (!stage.allowTextInput || typedText.length === 0)) {
     SoundEngine.playErrorThud();
     feedbackBox.className = "feedback-box error";
@@ -592,7 +562,7 @@ function handleAnswerSubmit() {
   if (!selectedProof) {
     SoundEngine.playErrorThud();
     feedbackBox.className = "feedback-box error";
-    feedbackBox.textContent = "Para evitar chutes, anexe qual documento na mesa comprova sua resposta.";
+    feedbackBox.textContent = "Anexe qual documento na mesa comprova sua resposta.";
     feedbackBox.classList.remove("hidden");
     return;
   }
@@ -606,21 +576,19 @@ function handleAnswerSubmit() {
 
   const proofCorrect = !expectedProof || selectedProof === expectedProof;
 
-  // Caso acerte a hipótese, mas anexe o documento errado
   if (optionCorrect && !proofCorrect) {
     SoundEngine.playErrorThud();
     state.credibility = Math.max(0, state.credibility - 1);
     updateCredibilityDisplay();
     feedbackBox.className = "feedback-box error";
     feedbackBox.textContent =
-      `Sua linha de raciocínio faz sentido, mas o documento ${selectedProof} não é a prova direta disso. Verifique outro papel na mesa!`;
+      `A conclusão faz sentido, mas o documento ${selectedProof} não é a prova principal disso. Verifique outro papel na mesa!`;
     feedbackBox.classList.remove("hidden");
     handlePenaltyIfNeeded(state);
     saveData();
     return;
   }
 
-  // Caso erre a hipótese
   if (!optionCorrect) {
     SoundEngine.playErrorThud();
     state.credibility = Math.max(0, state.credibility - 1);
@@ -672,7 +640,7 @@ function handleAnswerSubmit() {
 
 function handlePenaltyIfNeeded(state) {
   if (state.credibility <= 0) {
-    state.cooldownUntil = Date.now() + 15000; // 15s de pausa para leitura
+    state.cooldownUntil = Date.now() + 15000;
     checkCooldownTimer();
   }
 }
@@ -715,10 +683,9 @@ function openDocumentModal(docId) {
     previewEl.classList.add("hidden");
   }
 
-  // Mostra nota secreta se já foi descoberta com a Lupa Forense
   const secretEl = document.getElementById("doc-secret-note");
-  if (state.discoveredSecrets.includes(doc.id) && HIDDEN_LUPA_CLUES[doc.id]) {
-    secretEl.textContent = `🔍 Detalhe revelado pela Lupa Forense: ${HIDDEN_LUPA_CLUES[doc.id]}`;
+  if (state.discoveredSecrets.includes(doc.id) && doc.secretClue) {
+    secretEl.textContent = `🔍 Detalhe revelado pela Lupa Forense: ${doc.secretClue}`;
     secretEl.classList.remove("hidden");
   } else {
     secretEl.classList.add("hidden");
@@ -830,7 +797,6 @@ function bindUIEvents() {
   document.getElementById("btn-back-cases").addEventListener("click", () => switchScreen("cases"));
   document.getElementById("btn-finale-all-cases").addEventListener("click", () => switchScreen("cases"));
 
-  // Ferramentas da mesa
   document.getElementById("btn-tool-inspect").addEventListener("click", () => setDeskTool("inspect"));
   document.getElementById("btn-tool-magnifier").addEventListener("click", () => setDeskTool("magnifier"));
   document.getElementById("btn-tool-thread").addEventListener("click", () => setDeskTool("thread"));
@@ -883,7 +849,7 @@ function bindUIEvents() {
 }
 
 // ============================================================================
-// CANVAS INTERATIVO COM p5.js (LUPA FORENSE + FIOS MANUAIS)
+// CANVAS INTERATIVO COM p5.js
 // ============================================================================
 
 function getAvailableDocuments() {
@@ -901,7 +867,7 @@ function rebuildCanvasDocuments() {
   const w = p5Instance.width;
   const h = p5Instance.height;
 
-  const cardW = Math.max(135, Math.min(185, w * 0.22));
+  const cardW = Math.max(130, Math.min(180, w * 0.21));
   const cardH = cardW * 0.72;
 
   docCardsVisuals = docs.map((doc) => ({
@@ -923,7 +889,7 @@ function initP5IfNeeded() {
     p.setup = () => {
       const container = document.getElementById("p5-canvas-container");
       const width = container.clientWidth || 760;
-      const height = Math.max(440, Math.round(width * 0.66));
+      const height = Math.max(450, Math.round(width * 0.68));
       const canvas = p.createCanvas(width, height);
       canvas.parent("p5-canvas-container");
       p.textFont("Courier Prime");
@@ -934,7 +900,7 @@ function initP5IfNeeded() {
       const container = document.getElementById("p5-canvas-container");
       if (!container || container.clientWidth === 0) return;
       const width = container.clientWidth;
-      const height = Math.max(440, Math.round(width * 0.66));
+      const height = Math.max(450, Math.round(width * 0.68));
       p.resizeCanvas(width, height);
       rebuildCanvasDocuments();
     };
@@ -965,7 +931,7 @@ function initP5IfNeeded() {
       } else if (appState.deskTool === "thread") {
         handleManualThreadClick(clicked.id);
       } else if (appState.deskTool === "magnifier") {
-        revealSecretWithMagnifier(clicked.id);
+        revealSecretWithMagnifier(clicked);
       }
     };
 
@@ -978,7 +944,7 @@ function initP5IfNeeded() {
           if (appState.deskTool === "thread") {
             handleManualThreadClick(clicked.id);
           } else {
-            revealSecretWithMagnifier(clicked.id);
+            revealSecretWithMagnifier(clicked);
             openDocumentModal(clicked.id);
           }
           return false;
@@ -997,7 +963,7 @@ function handleManualThreadClick(docId) {
   if (!appState.pendingThreadDocId) {
     appState.pendingThreadDocId = docId;
     document.getElementById("canvas-mode-hint").textContent =
-      `🧵 Origem selecionada (${docId}). Agora clique no segundo documento para esticar o fio!`;
+      `🧵 Origem selecionada (${docId}). Clique no segundo documento para esticar o fio!`;
     return;
   }
 
@@ -1010,10 +976,10 @@ function handleManualThreadClick(docId) {
     "🧵 Conexão criada! Clique em outros dois papéis para continuar ligando.";
 }
 
-function revealSecretWithMagnifier(docId) {
+function revealSecretWithMagnifier(docCard) {
   const state = getActiveCaseState();
-  if (!state.discoveredSecrets.includes(docId) && HIDDEN_LUPA_CLUES[docId]) {
-    state.discoveredSecrets.push(docId);
+  if (!state.discoveredSecrets.includes(docCard.id) && docCard.secretClue) {
+    state.discoveredSecrets.push(docCard.id);
     SoundEngine.playSuccessChime();
     saveData();
   }
@@ -1048,7 +1014,6 @@ function drawEvidenceThreads(p) {
   const state = getActiveCaseState();
   if (!state) return;
 
-  // Fios manuais criados pela jogadora
   p.stroke(196, 48, 48, 220);
   p.strokeWeight(2.4);
   state.customThreads.forEach(([idA, idB]) => {
@@ -1059,7 +1024,6 @@ function drawEvidenceThreads(p) {
     }
   });
 
-  // Fio tracejado se estiver conectando no momento
   if (appState.deskTool === "thread" && appState.pendingThreadDocId) {
     const origin = docCardsVisuals.find((c) => c.id === appState.pendingThreadDocId);
     if (origin) {
@@ -1074,7 +1038,7 @@ function updateHoverState(p) {
   hoveredDocId = hit ? hit.id : null;
 
   if (appState.deskTool === "magnifier" && hit) {
-    revealSecretWithMagnifier(hit.id);
+    revealSecretWithMagnifier(hit);
   }
 
   p.cursor(hit ? p.HAND : p.ARROW);
@@ -1134,22 +1098,22 @@ function drawDocumentCards(p) {
     p.text(`${card.id} • ${card.type}`, -card.w / 2 + 7, -card.h / 2 + 10);
 
     p.fill(44, 34, 30);
-    p.textSize(11.5);
+    p.textSize(11);
     p.textAlign(p.LEFT, p.TOP);
-    p.text(card.title, -card.w / 2 + 8, -card.h / 2 + 27, card.w - 16, 36);
+    p.text(card.title, -card.w / 2 + 8, -card.h / 2 + 26, card.w - 16, 36);
 
     p.stroke(160, 150, 130);
     p.strokeWeight(1.2);
-    for (let lineY = 12; lineY <= 30; lineY += 8) {
+    for (let lineY = 12; lineY <= 28; lineY += 8) {
       p.line(-card.w / 2 + 8, lineY, card.w / 2 - 14, lineY);
     }
 
     p.noStroke();
-    p.textSize(9);
+    p.textSize(8.5);
     p.textAlign(p.LEFT, p.BOTTOM);
     if (hasSecretFound) {
       p.fill(176, 137, 56);
-      p.text("🔍 DETALHE ACHADO", -card.w / 2 + 7, card.h / 2 - 5);
+      p.text("🔍 DETALHE", -card.w / 2 + 7, card.h / 2 - 5);
     }
 
     p.textAlign(p.RIGHT, p.BOTTOM);
@@ -1185,22 +1149,22 @@ function drawMagnifierLens(p) {
   p.noStroke();
   p.circle(p.mouseX, p.mouseY, 70);
 
-  // Se estiver sobre um documento, exibe o detalhe revelado flutuando perto da lente
-  if (hoveredDocId && HIDDEN_LUPA_CLUES[hoveredDocId]) {
-    const label = `🔍 ${HIDDEN_LUPA_CLUES[hoveredDocId]}`;
-    p.fill(28, 22, 18, 235);
+  const hoveredCard = docCardsVisuals.find((c) => c.id === hoveredDocId);
+  if (hoveredCard && hoveredCard.secretClue) {
+    const label = `🔍 ${hoveredCard.secretClue}`;
+    p.fill(28, 22, 18, 240);
     p.stroke(227, 190, 107);
     p.strokeWeight(1);
-    const boxW = Math.min(260, p.textWidth(label) + 20);
+    const boxW = Math.min(p.width - 20, Math.max(220, p.textWidth(label) + 22));
     const boxX = Math.min(p.width - boxW - 10, Math.max(10, p.mouseX - boxW / 2));
-    const boxY = Math.max(40, p.mouseY - 62);
-    p.rect(boxX, boxY, boxW, 26, 4);
+    const boxY = Math.max(40, p.mouseY - 64);
+    p.rect(boxX, boxY, boxW, 28, 4);
 
     p.noStroke();
     p.fill(255, 235, 165);
-    p.textSize(10.5);
+    p.textSize(10);
     p.textAlign(p.LEFT, p.CENTER);
-    p.text(label, boxX + 10, boxY + 13);
+    p.text(label, boxX + 10, boxY + 14);
   }
   p.pop();
 }
