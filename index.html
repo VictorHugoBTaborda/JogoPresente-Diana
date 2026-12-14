@@ -22,17 +22,18 @@
     <div class="menu-backdrop-glow"></div>
     <div class="dossier-cover title-screen-layout">
       <div class="dossier-tab-top">ARQUIVO CONFIDENCIAL • EDIÇÃO DIANA</div>
-      <div class="paper-clip-deco" aria-hidden="true"></div>
 
       <div class="cover-top-row">
-        <div class="stamp-confidential">ACESSO RESTRITO // DEPARTAMENTO DE MISTÉRIOS</div>
+        <button type="button" id="secret-stamp-trigger" class="stamp-confidential stamp-clickable" title="Carimbo Oficial">
+          ACESSO RESTRITO // DEPARTAMENTO DE MISTÉRIOS
+        </button>
         <span class="case-code" id="intro-series-code">COLEÇÃO ESPECIAL</span>
       </div>
 
       <div class="menu-hero-header">
         <span class="menu-eyebrow">JOGO INTERATIVO DE INVESTIGAÇÃO FORENSE</span>
         <h1 class="main-game-title" id="intro-main-title">Dossiê: Rastros no Silêncio</h1>
-        <p class="subtitle-tagline">Examine provas na mesa • Use a Lupa Forense • Conecte pistas com fios • Desvende o paradeiro</p>
+        <p class="subtitle-tagline">Examine provas • Use a Lupa e Luz Negra • Conecte pistas com fios</p>
       </div>
 
       <div class="menu-stats-strip">
@@ -44,10 +45,10 @@
           </div>
         </div>
         <div class="menu-stat-item">
-          <span class="stat-icon">🔍</span>
+          <span class="stat-icon">🔦</span>
           <div>
-            <strong>Lupa & Marca-Texto</strong>
-            <span>Vestígios ocultos nos papéis</span>
+            <strong>Lupa & Luz Negra UV</strong>
+            <span>Marcas invisíveis nos papéis</span>
           </div>
         </div>
         <div class="menu-stat-item">
@@ -86,7 +87,12 @@
           <h2>Escolha um Dossiê para Investigar</h2>
           <p class="hub-subtitle">Selecione qualquer pasta abaixo. Seu progresso fica salvo automaticamente neste navegador.</p>
         </div>
-        <button id="btn-back-title" class="btn-secondary">← Menu Inicial</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btn-open-secret-envelope" class="btn-gold-secret hidden">
+            ✉️ Envelope Secreto #00
+          </button>
+          <button id="btn-back-title" class="btn-secondary">← Menu Inicial</button>
+        </div>
       </header>
 
       <div id="cases-grid" class="cases-grid"></div>
@@ -119,22 +125,25 @@
         <!-- Barra de Ferramentas da Mesa -->
         <div class="desk-tools-bar">
           <button id="btn-tool-inspect" class="tool-btn active" title="Clique nos documentos para abrir e grifar">
-            👆 Examinar Papel
+            👆 Examinar
           </button>
-          <button id="btn-tool-magnifier" class="tool-btn" title="Passe uma vez sobre os papéis para revelar e fixar detalhes ocultos">
-            🔍 Lupa Forense
+          <button id="btn-tool-magnifier" class="tool-btn" title="Passe sobre os papéis para revelar detalhes ocultos">
+            🔍 Lupa
+          </button>
+          <button id="btn-tool-uv" class="tool-btn tool-btn-uv" title="Apague a luz e revele marcas invisíveis em ultravioleta!">
+            🔦 Luz Negra (UV)
           </button>
           <button id="btn-tool-thread" class="tool-btn" title="Clique em dois papéis para ligar com fio vermelho">
-            🧵 Ligar Evidências
+            🧵 Ligar Fios
           </button>
           <button id="btn-clear-threads" class="tool-btn tool-btn-subtle" title="Limpar fios manuais">
-            ✂️ Limpar Fios
+            ✂️ Limpar
           </button>
         </div>
 
         <div id="p5-canvas-container"></div>
         <p class="canvas-hint" id="canvas-mode-hint">
-          💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto. Passe a Lupa Forense uma vez para revelar vestígios ocultos!
+          💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto. Experimente a Luz Negra (UV) para ver marcas invisíveis!
         </p>
       </div>
 
@@ -200,7 +209,7 @@
 
       <div id="doc-secret-note" class="doc-secret-note hidden"></div>
       <div id="doc-secret-locked" class="doc-secret-locked hidden">
-        🔒 <em>Este documento possui um vestígio oculto. Ative a <strong>🔍 Lupa Forense</strong> na mesa e passe sobre ele para revelar!</em>
+        🔒 <em>Este documento possui um vestígio oculto. Use a <strong>🔍 Lupa</strong> ou a <strong>🔦 Luz Negra (UV)</strong> na mesa para revelar!</em>
       </div>
 
       <div id="doc-visual-preview" class="doc-visual-preview hidden"></div>
@@ -213,12 +222,27 @@
     </div>
   </div>
 
+  <!-- MODAL: EASTER EGG CARTA SECRETA -->
+  <div id="modal-secret-egg" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content paper-sheet" style="border-top: 8px solid #b08938;">
+      <button class="modal-close" id="close-secret-egg-modal" aria-label="Fechar">✕</button>
+      <div class="stamp-confidential" style="color: #8a6418; border-color: #8a6418;">
+        ARQUIVO CONFIDENCIAL // MENSAGEM PESSOAL
+      </div>
+      <h2 id="secret-egg-title" style="margin-top: 12px;">Arquivo Ultrassecreto #00</h2>
+      <div id="secret-egg-body" class="doc-body" style="background: #fffdf5; border-color: #d4b46a;"></div>
+      <div class="doc-footer">
+        <button id="btn-close-secret-egg" class="btn-primary">Guardar no Dossiê</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: QUADRO DE PISTAS -->
   <div id="modal-clues" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-content corkboard-sheet">
       <button class="modal-close" id="close-clues-modal" aria-label="Fechar">✕</button>
       <h2>Quadro de Pistas Coletadas</h2>
-      <p class="modal-subtitle">Evidências destacadas e vestígios revelados pela Lupa Forense neste caso.</p>
+      <p class="modal-subtitle">Evidências destacadas e vestígios revelados pela Lupa / Luz Negra neste caso.</p>
       <div id="clues-list" class="clues-list"></div>
     </div>
   </div>

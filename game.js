@@ -1,17 +1,18 @@
 /**
  * ============================================================================
- * MOTOR DO JOGO INVESTIGATIVO — VERSÃO FINAL POLIDA PARA DIANA
- * Fios vermelhos por cima dos alfinetes, Lupa permanente, Marca-texto e Menu
+ * MOTOR DO JOGO INVESTIGATIVO — VERSÃO COMPLETA PARA DIANA
+ * Carimbo clicável (1 clique), Luz Negra (UV), Lupa, Fios e Marca-texto
  * ============================================================================
  */
 
-const STORAGE_KEY = "dossie_diana_save_v6";
+const STORAGE_KEY = "dossie_diana_save_v8";
 
 let appState = {
   screen: "intro",
   activeCaseId: null,
-  deskTool: "inspect",     // 'inspect' | 'magnifier' | 'thread'
+  deskTool: "inspect",     // 'inspect' | 'magnifier' | 'uv' | 'thread'
   pendingThreadDocId: null,
+  secretUnlocked: false,
   casesProgress: {}
 };
 
@@ -19,9 +20,10 @@ let docCardsVisuals = [];
 let hoveredDocId = null;
 let p5Instance = null;
 let cooldownInterval = null;
+let typedBuffer = "";
 
 // ============================================================================
-// SISTEMA DE ÁUDIO (MÚSICA DE MISTÉRIO + EFEITOS)
+// SISTEMA DE ÁUDIO
 // ============================================================================
 
 const SoundEngine = {
@@ -129,10 +131,10 @@ const SoundEngine = {
   },
 
   playSuccessChime() {
-    if (!this.isPlaying || !this.ctx) return;
-    const notes = [440, 554.37, 659.25];
+    if (!this.ctx) this.init();
+    const notes = [440, 554.37, 659.25, 880];
     notes.forEach((freq, idx) => {
-      const now = this.ctx.currentTime + idx * 0.09;
+      const now = this.ctx.currentTime + idx * 0.08;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = "triangle";
@@ -179,13 +181,14 @@ function updateAudioButtonUI() {
 }
 
 // ============================================================================
-// INICIALIZAÇÃO E PERSISTÊNCIA
+// INICIALIZAÇÃO, PERSISTÊNCIA E EASTER EGG (CARIMBO CLICÁVEL)
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
   loadSavedData();
   applyCoverPersonalization();
   bindUIEvents();
+  setupEasterEggListeners();
 });
 
 function loadSavedData() {
@@ -196,6 +199,9 @@ function loadSavedData() {
       if (parsed && parsed.casesProgress) {
         appState.casesProgress = parsed.casesProgress;
       }
+      if (parsed && parsed.secretUnlocked) {
+        appState.secretUnlocked = true;
+      }
     } catch (e) {
       console.warn("Save anterior ignorado.");
     }
@@ -205,8 +211,59 @@ function loadSavedData() {
 function saveData() {
   localStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify({ casesProgress: appState.casesProgress })
+    JSON.stringify({
+      casesProgress: appState.casesProgress,
+      secretUnlocked: appState.secretUnlocked
+    })
   );
+}
+
+function setupEasterEggListeners() {
+  // 1. Torna o carimbo da tela inicial 100% clicável (abre com 1 clique)
+  const stamps = document.querySelectorAll("#screen-intro .stamp-confidential, #secret-stamp-trigger");
+  stamps.forEach((stamp) => {
+    stamp.style.cursor = "pointer";
+    stamp.setAttribute("role", "button");
+    stamp.setAttribute("tabindex", "0");
+
+    stamp.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerSecretEasterEgg();
+    });
+  });
+
+  // 2. Digitar "DIANA" no teclado em qualquer tela também abre a carta
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key && e.key.length === 1) {
+      typedBuffer = (typedBuffer + e.key.toUpperCase()).slice(-10);
+      if (typedBuffer.endsWith("DIANA")) {
+        typedBuffer = "";
+        triggerSecretEasterEgg();
+      }
+    }
+  });
+}
+
+function triggerSecretEasterEgg() {
+  appState.secretUnlocked = true;
+  saveData();
+  SoundEngine.playSuccessChime();
+
+  const btnHubSecret = document.getElementById("btn-open-secret-envelope");
+  if (btnHubSecret) btnHubSecret.classList.remove("hidden");
+
+  openSecretEggModal();
+}
+
+function openSecretEggModal() {
+  document.getElementById("secret-egg-title").textContent =
+    GAME_COLLECTION.secretLetterTitle || "Arquivo Ultrassecreto #00 — Para Diana";
+  document.getElementById("secret-egg-body").textContent =
+    GAME_COLLECTION.secretLetterContent ||
+    "OIII DIANA, VOCÊ ACHOU MEU SEGREDINHO KKK!";
+  document.getElementById("modal-secret-egg").classList.remove("hidden");
 }
 
 function getActiveCaseData() {
@@ -277,6 +334,11 @@ function switchScreen(screenName) {
 function renderCasesHub() {
   const grid = document.getElementById("cases-grid");
   grid.innerHTML = "";
+
+  const btnHubSecret = document.getElementById("btn-open-secret-envelope");
+  if (btnHubSecret) {
+    btnHubSecret.classList.toggle("hidden", !appState.secretUnlocked);
+  }
 
   let totalSolvedCount = 0;
 
@@ -366,15 +428,18 @@ function setDeskTool(toolName) {
 
   document.getElementById("btn-tool-inspect").classList.toggle("active", toolName === "inspect");
   document.getElementById("btn-tool-magnifier").classList.toggle("active", toolName === "magnifier");
+  document.getElementById("btn-tool-uv").classList.toggle("active", toolName === "uv");
   document.getElementById("btn-tool-thread").classList.toggle("active", toolName === "thread");
 
   const hintEl = document.getElementById("canvas-mode-hint");
   if (toolName === "inspect") {
-    hintEl.textContent = "💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto. Passe a Lupa Forense uma vez para revelar vestígios ocultos!";
+    hintEl.textContent = "💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto.";
   } else if (toolName === "magnifier") {
-    hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos na mesa para revelar e salvar os vestígios ocultos permanentemente!";
+    hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos na mesa para revelar vestígios ocultos!";
+  } else if (toolName === "uv") {
+    hintEl.textContent = "🔦 Luz Negra (UV) ativa: ilumine os documentos no escuro para ver marcas invisíveis!";
   } else if (toolName === "thread") {
-    hintEl.textContent = "🧵 Modo Conexão: clique no primeiro documento e depois no segundo para prender um fio vermelho entre os alfinetes.";
+    hintEl.textContent = "🧵 Modo Conexão: clique no primeiro documento e depois no segundo para prender um fio vermelho.";
   }
 }
 
@@ -759,7 +824,7 @@ function openDocumentModal(docId) {
 
   if (doc.secretClue) {
     if (state.discoveredSecrets.includes(doc.id)) {
-      secretEl.innerHTML = `🔍 PISTA DA LUPA FORENSE (DESCOBERTA):<br>${doc.secretClue}`;
+      secretEl.innerHTML = `🔍 PISTA FORENSE (DESCOBERTA):<br>${doc.secretClue}`;
       secretEl.classList.remove("hidden");
       secretLockedEl.classList.add("hidden");
     } else {
@@ -825,7 +890,7 @@ function openCluesBoardModal() {
 
   if (allClueDocIds.length === 0) {
     listEl.innerHTML =
-      "<p>Nenhuma pista registrada neste caso ainda. Abra os documentos na mesa ou passe a <strong>Lupa Forense</strong> sobre eles para coletar vestígios automaticamente!</p>";
+      "<p>Nenhuma pista registrada neste caso ainda. Abra os documentos na mesa ou passe a <strong>Lupa</strong> / <strong>Luz Negra</strong> sobre eles!</p>";
   } else {
     allClueDocIds.forEach((docId) => {
       const doc = caseData.documents.find((d) => d.id === docId);
@@ -833,7 +898,7 @@ function openCluesBoardModal() {
 
       const hasSecret = state.discoveredSecrets.includes(doc.id) && doc.secretClue;
       const secretHtml = hasSecret
-        ? `<div class="clue-card-secret">🔍 <strong>Vestígio da Lupa:</strong> ${doc.secretClue}</div>`
+        ? `<div class="clue-card-secret">🔍 <strong>Vestígio Forense:</strong> ${doc.secretClue}</div>`
         : "";
 
       const card = document.createElement("div");
@@ -886,8 +951,24 @@ function bindUIEvents() {
   document.getElementById("btn-back-cases").addEventListener("click", () => switchScreen("cases"));
   document.getElementById("btn-finale-all-cases").addEventListener("click", () => switchScreen("cases"));
 
+  const btnOpenSecret = document.getElementById("btn-open-secret-envelope");
+  if (btnOpenSecret) {
+    btnOpenSecret.addEventListener("click", () => {
+      SoundEngine.playPaperSound();
+      openSecretEggModal();
+    });
+  }
+
+  document.getElementById("close-secret-egg-modal").addEventListener("click", () => {
+    document.getElementById("modal-secret-egg").classList.add("hidden");
+  });
+  document.getElementById("btn-close-secret-egg").addEventListener("click", () => {
+    document.getElementById("modal-secret-egg").classList.add("hidden");
+  });
+
   document.getElementById("btn-tool-inspect").addEventListener("click", () => setDeskTool("inspect"));
   document.getElementById("btn-tool-magnifier").addEventListener("click", () => setDeskTool("magnifier"));
+  document.getElementById("btn-tool-uv").addEventListener("click", () => setDeskTool("uv"));
   document.getElementById("btn-tool-thread").addEventListener("click", () => setDeskTool("thread"));
   document.getElementById("btn-clear-threads").addEventListener("click", () => {
     const state = getActiveCaseState();
@@ -939,7 +1020,7 @@ function bindUIEvents() {
 }
 
 // ============================================================================
-// CANVAS INTERATIVO COM p5.js (FIOS POR CIMA DOS ALFINETES!)
+// CANVAS INTERATIVO COM p5.js (FIOS POR CIMA + LUPA + LUZ NEGRA UV)
 // ============================================================================
 
 function getAvailableDocuments() {
@@ -999,13 +1080,13 @@ function initP5IfNeeded() {
       if (appState.screen !== "board" || !appState.activeCaseId) return;
       drawDeskSurface(p);
       updateHoverState(p);
-      // 1. Desenha primeiro os papéis
       drawDocumentCards(p);
-      // 2. Desenha os alfinetes e fios POR CIMA para ficarem nítidos e elegantes
       drawPinsAndThreadsOnTop(p);
 
       if (appState.deskTool === "magnifier") {
         drawMagnifierLens(p);
+      } else if (appState.deskTool === "uv") {
+        drawUvBlacklightEffect(p);
       }
     };
 
@@ -1022,8 +1103,8 @@ function initP5IfNeeded() {
         openDocumentModal(clicked.id);
       } else if (appState.deskTool === "thread") {
         handleManualThreadClick(clicked.id);
-      } else if (appState.deskTool === "magnifier") {
-        revealSecretWithMagnifier(clicked);
+      } else if (appState.deskTool === "magnifier" || appState.deskTool === "uv") {
+        revealSecretWithForensicTool(clicked);
         openDocumentModal(clicked.id);
       }
     };
@@ -1037,7 +1118,7 @@ function initP5IfNeeded() {
           if (appState.deskTool === "thread") {
             handleManualThreadClick(clicked.id);
           } else {
-            revealSecretWithMagnifier(clicked);
+            revealSecretWithForensicTool(clicked);
             openDocumentModal(clicked.id);
           }
           return false;
@@ -1061,7 +1142,6 @@ function handleManualThreadClick(docId) {
   }
 
   if (appState.pendingThreadDocId !== docId) {
-    // Evita duplicar fio idêntico entre os mesmos dois documentos
     const alreadyExists = state.customThreads.some(
       ([a, b]) =>
         (a === appState.pendingThreadDocId && b === docId) ||
@@ -1077,7 +1157,7 @@ function handleManualThreadClick(docId) {
     "🧵 Conexão presa nos alfinetes! Clique em outros dois papéis para continuar ligando.";
 }
 
-function revealSecretWithMagnifier(docCard) {
+function revealSecretWithForensicTool(docCard) {
   const state = getActiveCaseState();
   if (!state.discoveredSecrets.includes(docCard.id) && docCard.secretClue) {
     state.discoveredSecrets.push(docCard.id);
@@ -1112,7 +1192,6 @@ function drawDeskSurface(p) {
   }
 }
 
-// Calcula a posição exata do alfinete no topo central de cada cartão
 function getPinCoords(card) {
   const isHovered = hoveredDocId === card.id;
   const angle = isHovered ? 0 : card.angle;
@@ -1130,7 +1209,6 @@ function drawPinsAndThreadsOnTop(p) {
 
   const connectedDocIds = new Set();
 
-  // Desenha os fios vermelhos com leve curvatura (catenária) por cima dos cartões
   state.customThreads.forEach(([idA, idB]) => {
     const a = docCardsVisuals.find((c) => c.id === idA);
     const b = docCardsVisuals.find((c) => c.id === idB);
@@ -1141,9 +1219,8 @@ function drawPinsAndThreadsOnTop(p) {
       const pinA = getPinCoords(a);
       const pinB = getPinCoords(b);
       const midX = (pinA.x + pinB.x) / 2;
-      const midY = (pinA.y + pinB.y) / 2 + 16; // Leve caída natural do barbante
+      const midY = (pinA.y + pinB.y) / 2 + 16;
 
-      // Sombra sutil do fio para dar profundidade sem poluir
       p.noFill();
       p.stroke(0, 0, 0, 75);
       p.strokeWeight(3);
@@ -1152,7 +1229,6 @@ function drawPinsAndThreadsOnTop(p) {
       p.quadraticVertex(midX, midY + 3, pinB.x, pinB.y + 3);
       p.endShape();
 
-      // Fio vermelho principal
       p.stroke(188, 36, 38, 235);
       p.strokeWeight(2.2);
       p.beginShape();
@@ -1162,7 +1238,6 @@ function drawPinsAndThreadsOnTop(p) {
     }
   });
 
-  // Linha guia enquanto estica o fio até o segundo papel
   if (appState.deskTool === "thread" && appState.pendingThreadDocId) {
     connectedDocIds.add(appState.pendingThreadDocId);
     const origin = docCardsVisuals.find((c) => c.id === appState.pendingThreadDocId);
@@ -1174,7 +1249,6 @@ function drawPinsAndThreadsOnTop(p) {
     }
   }
 
-  // Desenha os alfinetes vermelhos por cima das pontas dos fios
   docCardsVisuals.forEach((card) => {
     const isPinned =
       (state && state.savedClues.includes(card.id)) ||
@@ -1183,13 +1257,10 @@ function drawPinsAndThreadsOnTop(p) {
     if (isPinned) {
       const pin = getPinCoords(card);
       p.noStroke();
-      // Sombra do alfinete
       p.fill(0, 0, 0, 90);
       p.circle(pin.x + 2, pin.y + 2, 11);
-      // Cabeça do alfinete vermelho
       p.fill(175, 34, 36);
       p.circle(pin.x, pin.y, 11);
-      // Brilho metálico
       p.fill(255, 210, 210);
       p.circle(pin.x - 2, pin.y - 2, 3.2);
     }
@@ -1200,8 +1271,8 @@ function updateHoverState(p) {
   const hit = getDocAtPosition(p.mouseX, p.mouseY);
   hoveredDocId = hit ? hit.id : null;
 
-  if (appState.deskTool === "magnifier" && hit) {
-    revealSecretWithMagnifier(hit);
+  if ((appState.deskTool === "magnifier" || appState.deskTool === "uv") && hit) {
+    revealSecretWithForensicTool(hit);
   }
 
   p.cursor(hit ? p.HAND : p.ARROW);
@@ -1329,6 +1400,44 @@ function drawMagnifierLens(p) {
     p.textSize(10);
     p.textAlign(p.LEFT, p.CENTER);
     p.text(label, boxX + 10, boxY + 14);
+  }
+  p.pop();
+}
+
+function drawUvBlacklightEffect(p) {
+  p.push();
+  p.noStroke();
+  p.fill(12, 8, 28, 125);
+  p.rect(0, 0, p.width, p.height);
+
+  if (p.mouseX >= 0 && p.mouseX <= p.width && p.mouseY >= 0 && p.mouseY <= p.height) {
+    p.fill(138, 79, 255, 55);
+    p.circle(p.mouseX, p.mouseY, 120);
+    p.fill(185, 140, 255, 70);
+    p.circle(p.mouseX, p.mouseY, 75);
+
+    p.noFill();
+    p.stroke(185, 130, 255, 220);
+    p.strokeWeight(2.5);
+    p.circle(p.mouseX, p.mouseY, 120);
+
+    const hoveredCard = docCardsVisuals.find((c) => c.id === hoveredDocId);
+    if (hoveredCard && hoveredCard.secretClue) {
+      const uvText = `🔦 UV REVELADO: ${hoveredCard.secretClue}`;
+      p.fill(22, 10, 48, 245);
+      p.stroke(170, 110, 255);
+      p.strokeWeight(1.5);
+      const boxW = Math.min(p.width - 20, Math.max(250, p.textWidth(uvText) + 24));
+      const boxX = Math.min(p.width - boxW - 10, Math.max(10, p.mouseX - boxW / 2));
+      const boxY = Math.max(40, p.mouseY - 76);
+      p.rect(boxX, boxY, boxW, 28, 4);
+
+      p.noStroke();
+      p.fill(216, 180, 255);
+      p.textSize(10);
+      p.textAlign(p.LEFT, p.CENTER);
+      p.text(uvText, boxX + 10, boxY + 14);
+    }
   }
   p.pop();
 }
