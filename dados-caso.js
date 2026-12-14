@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * COLEÇÃO DE CASOS DE DESAPARECIMENTO — PRESENTE PARA DIANA
- * Inclui depoimentos expandidos, palavras-chave para grifar e segredos da Lupa
+ * Resumos iniciais equilibrados, depoimentos envolventes, grifos e Lupa Forense
  * ============================================================================
  */
 
@@ -29,10 +29,13 @@ const GAME_COLLECTION = {
         "Excelente começo, Diana! Você usou a lupa, grifou os horários certos e descobriu para onde o Dr. Henrique correu. Agora os próximos casos exigem ainda mais atenção!",
       initialSummaryTitle: "Ocorrência: Desaparecimento do Dr. Henrique Bastos",
       initialSummaryText:
-        "Local: Observatório Astronômico Pico Alto.\n" +
-        "Data: Quinta-feira, às 02h15.\n\n" +
-        "O astrônomo Dr. Henrique Bastos subiu sozinho para a cúpula de observação às 23h00 para acompanhar um cometa. Quando sua assistente Clara subiu às 02h15 para levar café, a porta principal estava trancada por dentro, o computador ainda gravava, mas o Dr. Henrique havia sumido.\n\n" +
-        "Estavam de plantão na base da torre: Clara (assistente), Seu Antenor (vigia) e Bruno (técnico de rádio). Descubra como ele saiu, quem o ajudou e para onde ele foi.",
+        "LOCAL: Observatório Astronômico Pico Alto (Serra do Mar) | DATA: Quinta-feira, 02h15.\n\n" +
+        "Às 23h00, o renomado astrônomo Dr. Henrique Bastos subiu sozinho para a cúpula superior da torre para monitorar a passagem de um cometa raro. Antes de fechar a porta, avisou à equipe que estava prestes a confirmar um cálculo importante e pediu silêncio total.\n\n" +
+        "Quando sua assistente Clara subiu às 02h15 levando café, encontrou a porta blindada trancada por dentro pelo ferrolho manual. Ao abrirem com a chave de emergência do vigia, o telescópio e o computador continuavam ligados, mas o Dr. Henrique havia sumido sem deixar rastro na portaria.\n\n" +
+        "ENVOLVIDOS NO PLANTÃO:\n" +
+        "• Clara Vasques (Assistente de Pesquisa) — acompanhou o preparo inicial até 23h00.\n" +
+        "• Seu Antenor (Vigia Noturno) — fazia rondas entre o portão principal e os fundos da torre.\n" +
+        "• Bruno (Técnico de Rádio e Sistemas) — operava os servidores e câmeras na sala de controle.",
 
       stages: [
         {
@@ -246,10 +249,13 @@ const GAME_COLLECTION = {
         "Mandou bem demais, Diana! Você cruzou os registros da doca, o recibo do almoxarifado e a carta escondida na partitura. Falta só o caso Difícil!",
       initialSummaryTitle: "Ocorrência: Desaparecimento de Helena Noronha",
       initialSummaryText:
-        "Local: Teatro Municipal — Camarim Principal 01.\n" +
-        "Data: Sábado, às 21h15.\n\n" +
-        "Após aplausos entusiásticos no primeiro ato, a pianista Helena Noronha entrou em seu camarim às 21h00 para descansar durante os 20 minutos de intervalo.\n\n" +
-        "Às 21h20, quando o diretor de palco bateu à porta para o segundo ato, o camarim estava vazio. Seu vestido azul, sua bolsa e seu celular continuavam lá. Nenhuma câmera da portaria principal registrou sua saída.",
+        "LOCAL: Teatro Municipal — Camarim Principal 01 | DATA: Sábado, 21h15.\n\n" +
+        "Com todos os ingressos esgotados, a pianista Helena Noronha encerrou o primeiro ato sob aplausos de pé e entrou no Camarim 01 às 21h00 para descansar durante os 20 minutos de intervalo. Antes de fechar a porta, dispensou seguranças no corredor.\n\n" +
+        "Às 21h20, quando o diretor de palco bateu para anunciar o retorno ao piano, não houve resposta. O camarim estava vazio: seu vestido azul de gala, sua bolsa e seu celular continuavam sobre a penteadeira, e as câmeras da portaria não registraram sua saída.\n\n" +
+        "ENVOLVIDOS NOS BASTIDORES:\n" +
+        "• Marcos Antunes (Empresário) — organizador da turnê e responsável pelos contratos.\n" +
+        "• Júlia Mendes (Maquiadora) — amiga próxima de Helena e responsável por seu camarim.\n" +
+        "• Equipe Cenário Norte — carregadores contratados para transportar os instrumentos na doca dos fundos.",
 
       stages: [
         {
@@ -273,12 +279,12 @@ const GAME_COLLECTION = {
           id: 2,
           envelopeLabel: "Envelope 02: O Cúmplice",
           title: "Etapa 2 — Quem organizou o disfarce?",
-          objective: "Analise os depoimentos do empresário Marcos, da maquiadora Júlia e do afinador Mateus.",
+          objective: "Analise os depoimentos do empresário Marcos, da maquiadora Júlia e do almoxarifado.",
           question: "Quem pegou o uniforme no almoxarifado e avisou Helena sobre o horário da van?",
           options: [
             { id: "a", text: "Marcos (empresário), para cancelar o concerto e acionar o seguro." },
             { id: "b", text: "Júlia (maquiadora), que retirou o macacão às 20h55 e deixou atrás do biombo." },
-            { id: "c", text: "Mateus (afinador), que dirigia a van de equipamentos." }
+            { id: "c", text: "O diretor de palco, que desligou as luzes do corredor." }
           ],
           proofDocId: "DOC-05",
           allowTextInput: false,
@@ -480,11 +486,14 @@ const GAME_COLLECTION = {
         "Diana, você completou os três expedientes com maestria absoluta! Cruzou marés, sinais de rádio, falsas pistas e salvou a história da Ilha das Brumas. Parabéns, detetive!",
       initialSummaryTitle: "Ocorrência: Desaparecimento na Pousada Farol Velho",
       initialSummaryText:
-        "Local: Ilha das Brumas — Pousada Farol Velho.\n" +
-        "Data: Domingo, 03 de dezembro.\n\n" +
-        "Uma tempestade cortou o sinal de celular e suspendeu todas as balsas às 19h00. Às 22h30, os hóspedes notaram que o historiador Dr. Renato Vasconcelos havia desaparecido de seu quarto no segundo andar.\n\n" +
-        "Estavam na pousada: Ivo (barqueiro do cais principal), Lívia (dona da pousada), Caio (fotógrafo) e Nora (restauradora).\n\n" +
-        "Atenção: há pistas falsas espalhadas para despistar sua investigação!",
+        "LOCAL: Ilha das Brumas — Pousada Farol Velho | DATA: Domingo, 03 de dezembro, 22h30.\n\n" +
+        "Uma tempestade severa derrubou as torres de celular e suspendeu todas as travessias de balsa desde as 19h00, deixando a ilha isolada. Às 22h30, os hóspedes notaram que o historiador Dr. Renato Vasconcelos não estava em seu quarto — e o valioso Mapa Imperial de 1842 que ele restaurava também havia sumido.\n\n" +
+        "ENVOLVIDOS NA POUSADA:\n" +
+        "• Lívia Andrade (Dona da Pousada) — luta para evitar o fechamento da propriedade histórica.\n" +
+        "• Nora (Restauradora de Documentos) — trabalhava com Dr. Renato na análise do mapa.\n" +
+        "• Caio (Fotógrafo) — hospedado na pousada para fotografar tempestades costeiras.\n" +
+        "• Ivo (Barqueiro) — vigia o cais principal ao norte da ilha.\n\n" +
+        "⚠️ Cuidado: há uma pista falsa plantada no corredor para confundir sua investigação!",
 
       stages: [
         {
@@ -705,47 +714,4 @@ const GAME_COLLECTION = {
           id: "DOC-09",
           stage: 4,
           type: "LAUDO DE RESTAURO",
-          title: "Ficha Técnica do Mapa de 1842",
-          visualStyle: "photo",
-          xRatio: 0.36,
-          yRatio: 0.34,
-          angle: -0.05,
-          clueSummary: "Raios-X revelaram o selo real de doação das terras oculto sob verniz antigo.",
-          previewSketch: "Imagem UV: Selo Imperial visível no canto inferior.",
-          secretClue: "Autenticado por Nora e Renato às 20h15.",
-          keywords: ["luz ultravioleta", "selo imperial intacto", "ancestrais de Lívia Andrade"],
-          content:
-            "EXAME DE RESTAURAÇÃO — NORA & DR. RENATO\n\n" +
-            "Sob iluminação ultravioleta, o canto inferior direito do Mapa de 1842 revelou o selo imperial intacto e a assinatura de doação nomeando os ancestrais de Lívia Andrade como legítimos guardiões da ilha."
-        },
-        {
-          id: "DOC-10",
-          stage: 4,
-          type: "BILHETE FINAL",
-          title: "Recado na Bancada do Subsolo",
-          visualStyle: "note",
-          xRatio: 0.72,
-          yRatio: 0.44,
-          angle: 0.08,
-          clueSummary: "Nora e Renato partiram para o Cartório Central do continente antes das 09h00.",
-          previewSketch: "Bilhete: 'Vamos levar o mapa ao Cartório Central antes das 09h00!'",
-          secretClue: "Escrito às 21h08 logo antes de descerem à Enseada Sul.",
-          keywords: ["atravessar o canal", "mapa original", "Cartório Central", "09h00 de segunda"],
-          content:
-            "BILHETE DE RENATO E NORA DEIXADO PARA LÍVIA\n\n" +
-            "'Querida Lívia, sabemos que você jamais nos deixaria atravessar o canal nesta chuva. Por isso saímos sem avisar: estamos levando o mapa original direto ao Cartório Central do continente para registrar sua escritura antes das 09h00 de segunda-feira. Voltamos amanhã ao meio-dia com a pousada salva!'"
-        }
-      ],
-
-      finaleStory:
-        "Ao restaurar o Mapa Imperial de 1842, o Dr. Renato e Nora descobriram sob luz ultravioleta o selo real que provava que a família de Lívia era a legítima dona da Ilha das Brumas — salvando a pousada de ser tomada pela Construtora Horizonte na manhã seguinte.\n\n" +
-        "Como a tempestade suspendeu as balsas, Nora deixou o jantar às 21h00, chamou um carro pelo rádio VHF às 21h05, pegou a chave da Enseada Sul e atravessou o canal calmo com Renato na maré baixa das 21h15 rumo ao Cartório Central do continente.",
-      finaleRecapPoints: [
-        "DOC-01 e DOC-02: Mostraram a travessia pelo Canal Sul aproveitando a maré baixa das 21h15.",
-        "DOC-04, DOC-05 e DOC-06: Provaram o álibi de Lívia e Caio e identificaram Nora no rádio VHF.",
-        "DOC-07 e DOC-08: Mostraram que Renato recusou o suborno da construtora.",
-        "DOC-09 e DOC-10: Confirmaram a autenticidade do mapa e a ida ao Cartório Central."
-      ]
-    }
-  ]
-};
+          title: "Ficha Técnica do

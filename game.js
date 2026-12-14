@@ -1,18 +1,17 @@
 /**
  * ============================================================================
- * MOTOR DO JOGO INVESTIGATIVO — VERSÃO COMPLETA PARA DIANA
- * Inclui: Lupa Forense Permanente, Marca-Texto de Palavras-Chave, Fios e Prova
+ * MOTOR DO JOGO INVESTIGATIVO — VERSÃO FINAL POLIDA PARA DIANA
+ * Fios vermelhos por cima dos alfinetes, Lupa permanente, Marca-texto e Menu
  * ============================================================================
  */
 
-const STORAGE_KEY = "dossie_diana_save_v5";
+const STORAGE_KEY = "dossie_diana_save_v6";
 
 let appState = {
   screen: "intro",
   activeCaseId: null,
   deskTool: "inspect",     // 'inspect' | 'magnifier' | 'thread'
   pendingThreadDocId: null,
-  highlightActive: false,  // Estado do marca-texto no modal aberto
   casesProgress: {}
 };
 
@@ -279,11 +278,16 @@ function renderCasesHub() {
   const grid = document.getElementById("cases-grid");
   grid.innerHTML = "";
 
-  GAME_COLLECTION.cases.forEach((caseItem) => {
+  let totalSolvedCount = 0;
+
+  GAME_COLLECTION.cases.forEach((caseItem, index) => {
     const progress = appState.casesProgress[caseItem.id];
     const totalStages = caseItem.stages.length;
     const completedCount = progress ? progress.completedStages.length : 0;
     const isSolved = progress && progress.solved;
+    if (isSolved) totalSolvedCount++;
+
+    const pct = Math.round((completedCount / totalStages) * 100);
 
     let statusText = "Não iniciado";
     let buttonLabel = "Abrir Pasta do Caso";
@@ -296,7 +300,8 @@ function renderCasesHub() {
     }
 
     const card = document.createElement("article");
-    card.className = "case-folder-card";
+    card.className = `case-folder-card ${isSolved ? "solved-folder" : ""}`;
+    card.setAttribute("data-tab-label", `PASTA 0${index + 1} // ${caseItem.difficulty.toUpperCase()}`);
     card.innerHTML = `
       <div>
         <span class="difficulty-pill ${caseItem.difficultyClass}">
@@ -310,6 +315,9 @@ function renderCasesHub() {
         <div class="case-folder-meta">
           <div><strong>Envelopes:</strong> ${totalStages} etapas (${caseItem.documents.length} evidências)</div>
           <div><strong>Status:</strong> ${statusText}</div>
+          <div class="folder-progress-bar">
+            <div class="folder-progress-fill" style="width: ${pct}%;"></div>
+          </div>
         </div>
         <button class="btn-primary" style="width: 100%;">${buttonLabel}</button>
       </div>
@@ -322,6 +330,9 @@ function renderCasesHub() {
 
     grid.appendChild(card);
   });
+
+  document.getElementById("hub-overall-progress").textContent =
+    `${totalSolvedCount} de ${GAME_COLLECTION.cases.length} Casos Solucionados`;
 }
 
 function openCase(caseId) {
@@ -363,7 +374,7 @@ function setDeskTool(toolName) {
   } else if (toolName === "magnifier") {
     hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos na mesa para revelar e salvar os vestígios ocultos permanentemente!";
   } else if (toolName === "thread") {
-    hintEl.textContent = "🧵 Modo Conexão: clique no primeiro documento e depois no segundo para ligá-los.";
+    hintEl.textContent = "🧵 Modo Conexão: clique no primeiro documento e depois no segundo para prender um fio vermelho entre os alfinetes.";
   }
 }
 
@@ -468,7 +479,6 @@ function renderCurrentStagePanel() {
     optionsContainer.appendChild(label);
   });
 
-  // Seletor de Prova Documental
   const proofSelect = document.getElementById("proof-doc-select");
   proofSelect.innerHTML = '<option value="">-- Selecione qual documento prova sua resposta --</option>';
   const availableDocs = getAvailableDocuments();
@@ -604,7 +614,6 @@ function handleAnswerSubmit() {
     return;
   }
 
-  // Resposta E Prova Corretas!
   SoundEngine.playSuccessChime();
   state.credibility = 3;
   if (!state.completedStages.includes(stage.id)) {
@@ -660,7 +669,6 @@ function resetCurrentCase() {
 // ============================================================================
 
 function formatTextWithHighlights(rawText, keywords, shouldHighlight) {
-  // Escapa HTML básico por segurança
   let safeHtml = rawText
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -670,7 +678,6 @@ function formatTextWithHighlights(rawText, keywords, shouldHighlight) {
     return safeHtml;
   }
 
-  // Ordena palavras-chave da maior para a menor para evitar sobreposição parcial
   const sorted = [...keywords].sort((a, b) => b.length - a.length);
   sorted.forEach((kw) => {
     const escapedKw = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -747,7 +754,6 @@ function openDocumentModal(docId) {
     previewEl.classList.add("hidden");
   }
 
-  // Vestígio permanente da Lupa Forense
   const secretEl = document.getElementById("doc-secret-note");
   const secretLockedEl = document.getElementById("doc-secret-locked");
 
@@ -805,7 +811,6 @@ function toggleCurrentDocClue() {
 
 function updateClueCounter() {
   const state = getActiveCaseState();
-  // Conta pistas salvas + segredos descobertos pela lupa
   const totalItems = new Set([...state.savedClues, ...state.discoveredSecrets]).size;
   document.getElementById("clue-count").textContent = totalItems;
 }
@@ -934,7 +939,7 @@ function bindUIEvents() {
 }
 
 // ============================================================================
-// CANVAS INTERATIVO COM p5.js
+// CANVAS INTERATIVO COM p5.js (FIOS POR CIMA DOS ALFINETES!)
 // ============================================================================
 
 function getAvailableDocuments() {
@@ -993,9 +998,11 @@ function initP5IfNeeded() {
     p.draw = () => {
       if (appState.screen !== "board" || !appState.activeCaseId) return;
       drawDeskSurface(p);
-      drawEvidenceThreads(p);
       updateHoverState(p);
+      // 1. Desenha primeiro os papéis
       drawDocumentCards(p);
+      // 2. Desenha os alfinetes e fios POR CIMA para ficarem nítidos e elegantes
+      drawPinsAndThreadsOnTop(p);
 
       if (appState.deskTool === "magnifier") {
         drawMagnifierLens(p);
@@ -1049,17 +1056,25 @@ function handleManualThreadClick(docId) {
   if (!appState.pendingThreadDocId) {
     appState.pendingThreadDocId = docId;
     document.getElementById("canvas-mode-hint").textContent =
-      `🧵 Origem selecionada (${docId}). Clique no segundo documento para esticar o fio!`;
+      `🧵 Alfinete selecionado em ${docId}. Clique no segundo documento para prender o fio vermelho!`;
     return;
   }
 
   if (appState.pendingThreadDocId !== docId) {
-    state.customThreads.push([appState.pendingThreadDocId, docId]);
-    saveData();
+    // Evita duplicar fio idêntico entre os mesmos dois documentos
+    const alreadyExists = state.customThreads.some(
+      ([a, b]) =>
+        (a === appState.pendingThreadDocId && b === docId) ||
+        (a === docId && b === appState.pendingThreadDocId)
+    );
+    if (!alreadyExists) {
+      state.customThreads.push([appState.pendingThreadDocId, docId]);
+      saveData();
+    }
   }
   appState.pendingThreadDocId = null;
   document.getElementById("canvas-mode-hint").textContent =
-    "🧵 Conexão criada! Clique em outros dois papéis para continuar ligando.";
+    "🧵 Conexão presa nos alfinetes! Clique em outros dois papéis para continuar ligando.";
 }
 
 function revealSecretWithMagnifier(docCard) {
@@ -1097,27 +1112,88 @@ function drawDeskSurface(p) {
   }
 }
 
-function drawEvidenceThreads(p) {
+// Calcula a posição exata do alfinete no topo central de cada cartão
+function getPinCoords(card) {
+  const isHovered = hoveredDocId === card.id;
+  const angle = isHovered ? 0 : card.angle;
+  const scale = isHovered ? 1.04 : 1.0;
+  const localY = (-card.h / 2 + 3) * scale;
+  return {
+    x: card.px - Math.sin(angle) * localY,
+    y: card.py + Math.cos(angle) * localY
+  };
+}
+
+function drawPinsAndThreadsOnTop(p) {
   const state = getActiveCaseState();
   if (!state) return;
 
-  p.stroke(196, 48, 48, 220);
-  p.strokeWeight(2.4);
+  const connectedDocIds = new Set();
+
+  // Desenha os fios vermelhos com leve curvatura (catenária) por cima dos cartões
   state.customThreads.forEach(([idA, idB]) => {
     const a = docCardsVisuals.find((c) => c.id === idA);
     const b = docCardsVisuals.find((c) => c.id === idB);
     if (a && b) {
-      p.line(a.px, a.py - a.h * 0.35, b.px, b.py - b.h * 0.35);
+      connectedDocIds.add(idA);
+      connectedDocIds.add(idB);
+
+      const pinA = getPinCoords(a);
+      const pinB = getPinCoords(b);
+      const midX = (pinA.x + pinB.x) / 2;
+      const midY = (pinA.y + pinB.y) / 2 + 16; // Leve caída natural do barbante
+
+      // Sombra sutil do fio para dar profundidade sem poluir
+      p.noFill();
+      p.stroke(0, 0, 0, 75);
+      p.strokeWeight(3);
+      p.beginShape();
+      p.vertex(pinA.x, pinA.y + 3);
+      p.quadraticVertex(midX, midY + 3, pinB.x, pinB.y + 3);
+      p.endShape();
+
+      // Fio vermelho principal
+      p.stroke(188, 36, 38, 235);
+      p.strokeWeight(2.2);
+      p.beginShape();
+      p.vertex(pinA.x, pinA.y);
+      p.quadraticVertex(midX, midY, pinB.x, pinB.y);
+      p.endShape();
     }
   });
 
+  // Linha guia enquanto estica o fio até o segundo papel
   if (appState.deskTool === "thread" && appState.pendingThreadDocId) {
+    connectedDocIds.add(appState.pendingThreadDocId);
     const origin = docCardsVisuals.find((c) => c.id === appState.pendingThreadDocId);
     if (origin) {
-      p.stroke(240, 190, 80, 200);
-      p.line(origin.px, origin.py - origin.h * 0.35, p.mouseX, p.mouseY);
+      const pinO = getPinCoords(origin);
+      p.stroke(230, 175, 55, 220);
+      p.strokeWeight(2);
+      p.line(pinO.x, pinO.y, p.mouseX, p.mouseY);
     }
   }
+
+  // Desenha os alfinetes vermelhos por cima das pontas dos fios
+  docCardsVisuals.forEach((card) => {
+    const isPinned =
+      (state && state.savedClues.includes(card.id)) ||
+      connectedDocIds.has(card.id);
+
+    if (isPinned) {
+      const pin = getPinCoords(card);
+      p.noStroke();
+      // Sombra do alfinete
+      p.fill(0, 0, 0, 90);
+      p.circle(pin.x + 2, pin.y + 2, 11);
+      // Cabeça do alfinete vermelho
+      p.fill(175, 34, 36);
+      p.circle(pin.x, pin.y, 11);
+      // Brilho metálico
+      p.fill(255, 210, 210);
+      p.circle(pin.x - 2, pin.y - 2, 3.2);
+    }
+  });
 }
 
 function updateHoverState(p) {
@@ -1151,7 +1227,6 @@ function drawDocumentCards(p) {
   docCardsVisuals.forEach((card) => {
     const isHovered = hoveredDocId === card.id;
     const isExamined = state && state.examinedDocs.includes(card.id);
-    const isPinned = state && state.savedClues.includes(card.id);
     const hasSecretFound = state && state.discoveredSecrets.includes(card.id);
 
     p.push();
@@ -1171,7 +1246,6 @@ function drawDocumentCards(p) {
       p.fill(244, 239, 225);
     }
 
-    // Borda dourada mais forte se já teve pista revelada pela Lupa Forense
     if (hasSecretFound) {
       p.stroke("#d49b1e");
       p.strokeWeight(2.5);
@@ -1195,7 +1269,6 @@ function drawDocumentCards(p) {
     p.textAlign(p.LEFT, p.TOP);
     p.text(card.title, -card.w / 2 + 8, -card.h / 2 + 25, card.w - 16, 34);
 
-    // Se a lupa já revelou o segredo, mostra uma faixa dourada permanente no cartão!
     if (hasSecretFound) {
       p.noStroke();
       p.fill(255, 240, 175);
@@ -1221,13 +1294,6 @@ function drawDocumentCards(p) {
     } else {
       p.fill(158, 42, 43);
       p.text("● NOVO", card.w / 2 - 7, card.h / 2 - 5);
-    }
-
-    if (isPinned || appState.pendingThreadDocId === card.id) {
-      p.fill(158, 42, 43);
-      p.circle(0, -card.h / 2 + 2, 11);
-      p.fill(255, 200, 200);
-      p.circle(-2, -card.h / 2, 3);
     }
 
     p.pop();
