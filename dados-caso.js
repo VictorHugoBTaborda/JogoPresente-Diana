@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * COLEÇÃO DE CASOS DE DESAPARECIMENTO — PRESENTE PARA DIANA
- * Resumos iniciais equilibrados, depoimentos envolventes, grifos e Lupa Forense
+ * Com Carta Secreta (Easter Egg), Resumos Equilibrados, Grifos e Lupa/UV
  * ============================================================================
  */
 
@@ -10,7 +10,13 @@ const GAME_COLLECTION = {
   seriesCode: "ARQUIVO DE DESAPARECIMENTOS • EDIÇÃO ESPECIAL",
   mainTitle: "Dossiê: Rastros no Silêncio",
   dedicationText:
-    "Diana, preparei estes três dossiês especialmente para você. Cada pasta guarda um desaparecimento cheio de depoimentos detalhados, horários cruzados e vestígios ocultos. Use a Lupa Forense, grife os trechos importantes e prove cada dedução!",
+    "Diana, preparei estes três dossiês especialmente para você. Cada pasta guarda um desaparecimento cheio de depoimentos detalhados, horários cruzados e vestígios ocultos. Use a Lupa Forense, a Luz Negra, grife os trechos importantes e prove cada dedução!",
+
+  secretLetterTitle: "ARQUIVO ULTRASECRETO #00 — PARA DIANA",
+  secretLetterContent:
+    "OIII DIANA, VOCÊ ACHOU MEU SEGREDINHO KKK, ESPERO QUE GOSTE MUITO DESSE JOGUINHO AI QUE EU FIZ PARA VC!\n\n" +
+    "Eu fiz ele como um presente por que eu lembrei que você gosta deste tipo de jogo de investigação, então eu fico muito contente vendo você jogando.\n\n" +
+    "Sei que é simples, mas é de coração para você, e também saiba que vc é muito importante para mim.",
 
   cases: [
     // ========================================================================
@@ -52,8 +58,8 @@ const GAME_COLLECTION = {
           proofDocId: "DOC-01",
           allowTextInput: false,
           correctOptionId: "a",
-          hint: "Examine a planta arquitetônica (DOC-01) com a Lupa Forense e confira o livro de ronda (DOC-02).",
-          successFeedback: "Exato! A planta mostra a escotilha do duto vertical até o porão, e a Lupa Forense revelou marcas de sola na escada interna."
+          hint: "Examine a planta arquitetônica (DOC-01) com a Lupa Forense ou Luz Negra e confira o livro de ronda (DOC-02).",
+          successFeedback: "Exato! A planta mostra a escotilha do duto vertical até o porão, e a perícia revelou marcas de sola na escada interna."
         },
         {
           id: 2,
@@ -510,7 +516,7 @@ const GAME_COLLECTION = {
           proofDocId: "DOC-02",
           allowTextInput: false,
           correctOptionId: "b",
-          hint: "Cruze a tábua de marés (DOC-02) com o relatório da Enseada Sul (DOC-01). Use a lupa no bilhete do farol (DOC-03) para confirmar se é pista falsa!",
+          hint: "Cruze a tábua de marés (DOC-02) com o relatório da Enseada Sul (DOC-01). Use a lupa ou Luz Negra no bilhete do farol (DOC-03) para confirmar se é pista falsa!",
           successFeedback: "Brilhante! O farol estava lacrado por fora, mas na Enseada Sul a maré baixa às 21h15 acalmou o canal estreito de 400m até o continente."
         },
         {
@@ -561,7 +567,7 @@ const GAME_COLLECTION = {
           proofDocId: "DOC-10",
           allowTextInput: false,
           correctOptionId: "b",
-          hint: "Examine o bilhete final na mesa de restauração (DOC-10) com a Lupa Forense.",
+          hint: "Examine o bilhete final na mesa de restauração (DOC-10) com a Lupa Forense ou Luz Negra.",
           successFeedback: "Magistral, Diana! Eles arriscaram a travessia na maré baixa para registrar o brasão original do mapa no cartório antes do prazo de despejo!"
         }
       ],
@@ -714,4 +720,47 @@ const GAME_COLLECTION = {
           id: "DOC-09",
           stage: 4,
           type: "LAUDO DE RESTAURO",
-          title: "Ficha Técnica do
+          title: "Ficha Técnica do Mapa de 1842",
+          visualStyle: "photo",
+          xRatio: 0.36,
+          yRatio: 0.34,
+          angle: -0.05,
+          clueSummary: "Raios-X revelaram o selo real de doação das terras oculto sob verniz antigo.",
+          previewSketch: "Imagem UV: Selo Imperial visível no canto inferior.",
+          secretClue: "Autenticado por Nora e Renato às 20h15.",
+          keywords: ["luz ultravioleta", "selo imperial intacto", "ancestrais de Lívia Andrade"],
+          content:
+            "EXAME DE RESTAURAÇÃO — NORA & DR. RENATO\n\n" +
+            "Sob iluminação ultravioleta, o canto inferior direito do Mapa de 1842 revelou o selo imperial intacto e a assinatura de doação nomeando os ancestrais de Lívia Andrade como legítimos guardiões da ilha."
+        },
+        {
+          id: "DOC-10",
+          stage: 4,
+          type: "BILHETE FINAL",
+          title: "Recado na Bancada do Subsolo",
+          visualStyle: "note",
+          xRatio: 0.72,
+          yRatio: 0.44,
+          angle: 0.08,
+          clueSummary: "Nora e Renato partiram para o Cartório Central do continente antes das 09h00.",
+          previewSketch: "Bilhete: 'Vamos levar o mapa ao Cartório Central antes das 09h00!'",
+          secretClue: "Escrito às 21h08 logo antes de descerem à Enseada Sul.",
+          keywords: ["atravessar o canal", "mapa original", "Cartório Central", "09h00 de segunda"],
+          content:
+            "BILHETE DE RENATO E NORA DEIXADO PARA LÍVIA\n\n" +
+            "'Querida Lívia, sabemos que você jamais nos deixaria atravessar o canal nesta chuva. Por isso saímos sem avisar: estamos levando o mapa original direto ao Cartório Central do continente para registrar sua escritura antes das 09h00 de segunda-feira. Voltamos amanhã ao meio-dia com a pousada salva!'"
+        }
+      ],
+
+      finaleStory:
+        "Ao restaurar o Mapa Imperial de 1842, o Dr. Renato e Nora descobriram sob luz ultravioleta o selo real que provava que a família de Lívia era a legítima dona da Ilha das Brumas — salvando a pousada de ser tomada pela Construtora Horizonte na manhã seguinte.\n\n" +
+        "Como a tempestade suspendeu as balsas, Nora deixou o jantar às 21h00, chamou um carro pelo rádio VHF às 21h05, pegou a chave da Enseada Sul e atravessou o canal calmo com Renato na maré baixa das 21h15 rumo ao Cartório Central do continente.",
+      finaleRecapPoints: [
+        "DOC-01 e DOC-02: Mostraram a travessia pelo Canal Sul aproveitando a maré baixa das 21h15.",
+        "DOC-04, DOC-05 e DOC-06: Provaram o álibi de Lívia e Caio e identificaram Nora no rádio VHF.",
+        "DOC-07 e DOC-08: Mostraram que Renato recusou o suborno da construtora.",
+        "DOC-09 e DOC-10: Confirmaram a autenticidade do mapa e a ida ao Cartório Central."
+      ]
+    }
+  ]
+};
