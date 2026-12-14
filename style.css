@@ -115,6 +115,14 @@ button {
   background: var(--accent-gold);
   color: #fff;
 }
+.btn-postit-header {
+  background-color: #fff08a;
+  color: #3a2b06;
+  border: 1px solid #d4b62c;
+}
+.btn-postit-header:hover {
+  background-color: #ffe85c;
+}
 .btn-danger {
   background: #4a2525;
   color: #f4d6d6;
@@ -127,6 +135,201 @@ button {
   font-size: 0.9rem;
   border: 1px solid #f5d684;
   box-shadow: 0 0 14px rgba(212, 162, 56, 0.45);
+}
+
+/* --- ABA LATERAL RETRÁTIL DE POST-ITS --- */
+.postit-drawer {
+  position: fixed;
+  top: 115px;
+  right: 0;
+  width: 330px;
+  max-width: 86vw;
+  max-height: calc(100vh - 185px);
+  z-index: 120;
+  display: flex;
+  align-items: flex-start;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.postit-drawer.collapsed {
+  transform: translateX(100%);
+}
+
+.postit-drawer-tab {
+  position: absolute;
+  left: -42px;
+  top: 12px;
+  width: 42px;
+  padding: 12px 6px;
+  background-color: #fff08a;
+  color: #3a2b06;
+  border: 2px solid #c9a824;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  box-shadow: -4px 4px 12px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.postit-drawer-tab:hover {
+  background-color: #ffe64d;
+  left: -45px;
+  width: 45px;
+}
+
+.postit-drawer-tab.pulse-new {
+  animation: postitPulse 0.7s ease-in-out 2;
+}
+
+@keyframes postitPulse {
+  0%, 100% { transform: scale(1); background-color: #fff08a; }
+  50% { transform: scale(1.1); background-color: #ffdf2b; }
+}
+
+.tab-vertical-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.75rem;
+  letter-spacing: 0.8px;
+}
+
+.postit-drawer-body {
+  width: 100%;
+  max-height: calc(100vh - 185px);
+  background-color: #213027;
+  border: 2px solid #b5a37e;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  box-shadow: -8px 10px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.postit-drawer-header {
+  background-color: #141f18;
+  color: var(--paper-cream);
+  padding: 12px 14px;
+  border-bottom: 1px solid #3a5244;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.postit-drawer-header h3 {
+  font-size: 0.98rem;
+  color: #fff08a;
+}
+
+.postit-drawer-header p {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.75rem;
+  color: #b7c9bd;
+  margin-top: 2px;
+}
+
+.postit-close-btn {
+  background: transparent;
+  color: #b7c9bd;
+  font-size: 1.1rem;
+  padding: 2px 6px;
+}
+.postit-close-btn:hover {
+  color: #fff;
+}
+
+.postit-drawer-list {
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.postit-empty-state {
+  color: #c2d4c8;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.82rem;
+  text-align: center;
+  padding: 22px 10px;
+  border: 1px dashed #4a6655;
+  border-radius: 6px;
+}
+
+.sticky-note-item {
+  background: linear-gradient(180deg, #fff59e 0%, #ffeb6e 100%);
+  color: #2c221e;
+  border-top: 14px solid #f0d63c;
+  padding: 10px 12px 12px;
+  border-radius: 3px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.38);
+  position: relative;
+  transform: rotate(-0.8deg);
+  transition: transform 0.18s ease;
+}
+
+.sticky-note-item:nth-child(even) {
+  transform: rotate(0.9deg);
+}
+
+.sticky-note-item:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+
+.sticky-note-pin {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  background-color: var(--accent-red);
+  border-radius: 50%;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+}
+
+.sticky-note-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #6b5208;
+  margin-bottom: 4px;
+}
+
+.sticky-note-title {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #3d2e05;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed #ccb229;
+}
+
+.sticky-note-text {
+  font-family: 'Lora', Georgia, serif;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #1f1714;
+}
+
+.sticky-note-action {
+  margin-top: 8px;
+  display: inline-block;
+  background-color: rgba(44, 34, 30, 0.12);
+  color: #2c221e;
+  font-size: 0.74rem;
+  padding: 4px 8px;
+  border-radius: 3px;
+}
+.sticky-note-action:hover {
+  background-color: rgba(44, 34, 30, 0.22);
 }
 
 /* --- TELA 1: MENU INICIAL ESTILIZADO --- */

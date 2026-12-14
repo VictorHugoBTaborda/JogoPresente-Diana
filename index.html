@@ -111,6 +111,9 @@
       </div>
       <div class="header-controls">
         <button id="btn-summary" class="btn-small">📄 Resumo do Caso</button>
+        <button id="btn-toggle-postit-drawer" class="btn-small btn-postit-header">
+          🟨 Post-its (<span id="postit-count">0</span>)
+        </button>
         <button id="btn-clues" class="btn-small btn-accent">
           📌 Quadro de Pistas (<span id="clue-count">0</span>)
         </button>
@@ -120,6 +123,31 @@
 
     <!-- Barra de Envelopes -->
     <nav class="envelopes-bar" id="envelopes-bar" aria-label="Etapas e Envelopes"></nav>
+
+    <!-- ABA LATERAL RETRÁTIL DE POST-ITS -->
+    <aside id="postit-side-drawer" class="postit-drawer collapsed" aria-label="Post-its das Provas">
+      <button type="button" id="postit-drawer-tab" class="postit-drawer-tab" title="Abrir/Fechar Post-its das Provas">
+        <span>🟨</span>
+        <span class="tab-vertical-text">POST-ITS (<span id="postit-tab-count">0</span>)</span>
+      </button>
+
+      <div class="postit-drawer-body">
+        <div class="postit-drawer-header">
+          <div>
+            <h3>🟨 Post-its das Provas</h3>
+            <p>Vestígios revelados pela Lupa e Luz Negra (UV)</p>
+          </div>
+          <button type="button" id="btn-close-postit-drawer" class="postit-close-btn" aria-label="Recolher aba">✕</button>
+        </div>
+
+        <div id="postit-drawer-list" class="postit-drawer-list">
+          <div class="postit-empty-state">
+            Nenhum post-it ainda.<br><br>
+            Use a <strong>🔍 Lupa</strong> ou a <strong>🔦 Luz Negra (UV)</strong> sobre os papéis da mesa para revelar pistas ocultas!
+          </div>
+        </div>
+      </div>
+    </aside>
 
     <!-- Área Principal: Canvas p5.js + Painel de Dedução -->
     <div class="workspace-grid">
@@ -145,7 +173,7 @@
 
         <div id="p5-canvas-container"></div>
         <p class="canvas-hint" id="canvas-mode-hint">
-          💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto. Experimente a Luz Negra (UV) para ver marcas invisíveis!
+          💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto. Passe a Lupa ou Luz Negra para salvar post-its na aba lateral!
         </p>
       </div>
 
@@ -220,8 +248,8 @@
           <p>Clique em qualquer papel espalhado sobre a mesa para abrir o depoimento completo. Dentro dele, clique em <em>"Grifar Palavras-Chave"</em> para destacar horários, nomes e contradições.</p>
         </div>
         <div class="manual-item">
-          <strong>🔍 2. Lupa Forense & 🔦 Luz Negra (UV)</strong>
-          <p>Alguns documentos escondem detalhes invisíveis a olho nu! Ative a <strong>Lupa</strong> ou a <strong>Luz Negra (UV)</strong> na barra superior da mesa e passe o cursor sobre os papéis para revelar segredos.</p>
+          <strong>🔍 2. Lupa Forense, 🔦 Luz Negra (UV) & 🟨 Aba de Post-its</strong>
+          <p>Ative a <strong>Lupa</strong> ou a <strong>Luz Negra (UV)</strong> na barra superior e passe sobre os papéis: cada vestígio encontrado vira um <strong>post-it amarelo</strong> organizado na aba lateral direita!</p>
         </div>
         <div class="manual-item">
           <strong>🧵 3. Quadro de Conexões (Fios Vermelhos)</strong>
@@ -337,7 +365,7 @@
     <div class="modal-content corkboard-sheet">
       <button class="modal-close" id="close-clues-modal" aria-label="Fechar">✕</button>
       <h2>Quadro de Pistas Coletadas</h2>
-      <p class="modal-subtitle">Evidências destacadas e vestígios revelados pela Lupa / Luz Negra neste caso.</p>
+      <p class="modal-subtitle">Evidências destacadas e post-its revelados pela Lupa / Luz Negra neste caso.</p>
       <div id="clues-list" class="clues-list"></div>
     </div>
   </div>

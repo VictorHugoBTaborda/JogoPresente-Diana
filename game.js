@@ -1,11 +1,11 @@
 /**
  * ============================================================================
  * MOTOR DO JOGO INVESTIGATIVO — VERSÃO COMPLETA PARA DIANA
- * Com Post-its fixos ao lado das provas ao descobrir vestígios com Lupa / UV
+ * Aba lateral retrátil para Post-its de cada prova + Menu + Lupa + Luz UV
  * ============================================================================
  */
 
-const STORAGE_KEY = "dossie_diana_save_v9";
+const STORAGE_KEY = "dossie_diana_save_v11";
 
 let appState = {
   screen: "intro",
@@ -15,6 +15,7 @@ let appState = {
   secretUnlocked: false,
   musicTheme: "misterio",  // 'misterio' | 'chuva' | 'tensao'
   sfxEnabled: true,
+  postitDrawerOpen: false,
   casesProgress: {}
 };
 
@@ -43,7 +44,7 @@ const TROPHIES_CATALOG = [
     id: "uv-eye",
     icon: "🔦",
     title: "Olho Clínico (Lupa / UV)",
-    desc: "Descobriu um vestígio oculto usando a Lupa ou a Luz Negra.",
+    desc: "Descobriu um vestígio oculto e adicionou um post-it na aba lateral.",
     check: (state) => {
       const progresses = Object.values(state.casesProgress);
       return progresses.some((p) => p.discoveredSecrets.length > 0);
@@ -521,6 +522,78 @@ function applyCoverPersonalization() {
 }
 
 // ============================================================================
+// ABA LATERAL RETRÁTIL DE POST-ITS
+// ============================================================================
+
+function togglePostitDrawer(forceState) {
+  if (typeof forceState === "boolean") {
+    appState.postitDrawerOpen = forceState;
+  } else {
+    appState.postitDrawerOpen = !appState.postitDrawerOpen;
+  }
+  const drawer = document.getElementById("postit-side-drawer");
+  if (drawer) {
+    drawer.classList.toggle("collapsed", !appState.postitDrawerOpen);
+  }
+}
+
+function renderPostitDrawer(pulseNew = false) {
+  const caseData = getActiveCaseData();
+  const state = getActiveCaseState();
+  const listEl = document.getElementById("postit-drawer-list");
+  const countHeader = document.getElementById("postit-count");
+  const countTab = document.getElementById("postit-tab-count");
+  const tabBtn = document.getElementById("postit-drawer-tab");
+
+  if (!caseData || !state || !listEl) return;
+
+  const discoveredDocs = caseData.documents.filter(
+    (doc) => state.discoveredSecrets.includes(doc.id) && doc.secretClue
+  );
+
+  if (countHeader) countHeader.textContent = discoveredDocs.length;
+  if (countTab) countTab.textContent = discoveredDocs.length;
+
+  if (pulseNew && tabBtn) {
+    tabBtn.classList.remove("pulse-new");
+    void tabBtn.offsetWidth;
+    tabBtn.classList.add("pulse-new");
+  }
+
+  if (discoveredDocs.length === 0) {
+    listEl.innerHTML = `
+      <div class="postit-empty-state">
+        Nenhum post-it ainda.<br><br>
+        Use a <strong>🔍 Lupa</strong> ou a <strong>🔦 Luz Negra (UV)</strong> sobre os papéis da mesa para revelar pistas ocultas!
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = "";
+  discoveredDocs.forEach((doc) => {
+    const note = document.createElement("div");
+    note.className = "sticky-note-item";
+    note.innerHTML = `
+      <div class="sticky-note-pin"></div>
+      <div class="sticky-note-meta">
+        <span>PROVA ${doc.id}</span>
+        <span>${doc.type}</span>
+      </div>
+      <div class="sticky-note-title">${doc.title}</div>
+      <div class="sticky-note-text">${doc.secretClue}</div>
+      <button type="button" class="sticky-note-action">📄 Abrir documento</button>
+    `;
+
+    note.querySelector(".sticky-note-action").addEventListener("click", () => {
+      openDocumentModal(doc.id);
+    });
+
+    listEl.appendChild(note);
+  });
+}
+
+// ============================================================================
 // NAVEGAÇÃO ENTRE TELAS
 // ============================================================================
 
@@ -620,6 +693,7 @@ function renderCasesHub() {
 function openCase(caseId) {
   appState.activeCaseId = caseId;
   appState.pendingThreadDocId = null;
+  togglePostitDrawer(false);
   setDeskTool("inspect");
 
   const caseData = getActiveCaseData();
@@ -655,9 +729,9 @@ function setDeskTool(toolName) {
   if (toolName === "inspect") {
     hintEl.textContent = "💡 Modo Examinar: clique em qualquer documento para ler e usar o marca-texto.";
   } else if (toolName === "magnifier") {
-    hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos para fixar um post-it com a pista ao lado da prova!";
+    hintEl.textContent = "🔍 Lupa Forense ativa: passe sobre os documentos para salvar post-its na aba lateral direita!";
   } else if (toolName === "uv") {
-    hintEl.textContent = "🔦 Luz Negra (UV) ativa: ilumine os documentos para fixar um post-it com a pista invisível!";
+    hintEl.textContent = "🔦 Luz Negra (UV) ativa: ilumine os documentos para revelar pistas e salvar na aba de post-its!";
   } else if (toolName === "thread") {
     hintEl.textContent = "🧵 Modo Conexão: clique no primeiro documento e depois no segundo para prender um fio vermelho.";
   }
@@ -671,6 +745,7 @@ function renderBoardUI() {
   renderEnvelopesBar();
   renderCurrentStagePanel();
   updateClueCounter();
+  renderPostitDrawer(false);
   rebuildCanvasDocuments();
   checkCooldownTimer();
 }
@@ -1044,7 +1119,7 @@ function openDocumentModal(docId) {
 
   if (doc.secretClue) {
     if (state.discoveredSecrets.includes(doc.id)) {
-      secretEl.innerHTML = `🔍 PISTA FORENSE (POST-IT FIXADO NA PROVA):<br>${doc.secretClue}`;
+      secretEl.innerHTML = `🟨 POST-IT SALVO NA ABA LATERAL:<br>${doc.secretClue}`;
       secretEl.classList.remove("hidden");
       secretLockedEl.classList.add("hidden");
     } else {
@@ -1118,7 +1193,7 @@ function openCluesBoardModal() {
 
       const hasSecret = state.discoveredSecrets.includes(doc.id) && doc.secretClue;
       const secretHtml = hasSecret
-        ? `<div class="clue-card-secret">🔍 <strong>Vestígio Forense:</strong> ${doc.secretClue}</div>`
+        ? `<div class="clue-card-secret">🟨 <strong>Post-it Forense:</strong> ${doc.secretClue}</div>`
         : "";
 
       const card = document.createElement("div");
@@ -1167,6 +1242,20 @@ function bindUIEvents() {
     switchScreen("cases");
   });
 
+  // Aba lateral de Post-its
+  document.getElementById("postit-drawer-tab").addEventListener("click", () => {
+    SoundEngine.playPaperSound();
+    togglePostitDrawer();
+  });
+  document.getElementById("btn-toggle-postit-drawer").addEventListener("click", () => {
+    SoundEngine.playPaperSound();
+    togglePostitDrawer();
+  });
+  document.getElementById("btn-close-postit-drawer").addEventListener("click", () => {
+    togglePostitDrawer(false);
+  });
+
+  // Modais do Menu
   document.getElementById("btn-open-trophies").addEventListener("click", () => {
     SoundEngine.playPaperSound();
     renderTrophiesModal();
@@ -1290,7 +1379,7 @@ function bindUIEvents() {
 }
 
 // ============================================================================
-// CANVAS INTERATIVO COM p5.js (POST-ITS NAS PROVAS + FIOS + LUPA + LUZ UV)
+// CANVAS INTERATIVO COM p5.js (FIOS + LUPA + LUZ NEGRA UV)
 // ============================================================================
 
 function getAvailableDocuments() {
@@ -1351,7 +1440,6 @@ function initP5IfNeeded() {
       drawDeskSurface(p);
       updateHoverState(p);
       drawDocumentCards(p);
-      drawPostItNotesOnTop(p);
       drawPinsAndThreadsOnTop(p);
 
       if (appState.deskTool === "magnifier") {
@@ -1376,6 +1464,7 @@ function initP5IfNeeded() {
         handleManualThreadClick(clicked.id);
       } else if (appState.deskTool === "magnifier" || appState.deskTool === "uv") {
         revealSecretWithForensicTool(clicked);
+        togglePostitDrawer(true);
       }
     };
 
@@ -1403,6 +1492,7 @@ function initP5IfNeeded() {
           } else if (appState.deskTool === "magnifier" || appState.deskTool === "uv") {
             hoveredDocId = clicked.id;
             revealSecretWithForensicTool(clicked);
+            togglePostitDrawer(true);
           } else {
             openDocumentModal(clicked.id);
           }
@@ -1448,6 +1538,7 @@ function revealSecretWithForensicTool(docCard) {
     state.discoveredSecrets.push(docCard.id);
     SoundEngine.playSuccessChime();
     updateClueCounter();
+    renderPostitDrawer(true);
     saveData();
   }
 }
@@ -1625,10 +1716,20 @@ function drawDocumentCards(p) {
     p.textAlign(p.LEFT, p.TOP);
     p.text(card.title, -card.w / 2 + 8, -card.h / 2 + 25, card.w - 16, 34);
 
-    p.stroke(160, 150, 130);
-    p.strokeWeight(1.2);
-    for (let lineY = 10; lineY <= 26; lineY += 8) {
-      p.line(-card.w / 2 + 8, lineY, card.w / 2 - 14, lineY);
+    if (hasSecretFound) {
+      p.noStroke();
+      p.fill(255, 240, 145);
+      p.rect(-card.w / 2 + 6, 4, card.w - 12, 22, 3);
+      p.fill(110, 72, 5);
+      p.textSize(8.2);
+      p.textAlign(p.LEFT, p.CENTER);
+      p.text("🟨 POST-IT SALVO!", -card.w / 2 + 10, 15);
+    } else {
+      p.stroke(160, 150, 130);
+      p.strokeWeight(1.2);
+      for (let lineY = 10; lineY <= 26; lineY += 8) {
+        p.line(-card.w / 2 + 8, lineY, card.w / 2 - 14, lineY);
+      }
     }
 
     p.noStroke();
@@ -1646,70 +1747,6 @@ function drawDocumentCards(p) {
   });
 }
 
-// ============================================================================
-// POST-ITS FIXOS AO LADO DAS PROVAS DESCOBERTAS
-// ============================================================================
-
-function drawPostItNotesOnTop(p) {
-  const state = getActiveCaseState();
-  if (!state) return;
-
-  docCardsVisuals.forEach((card) => {
-    const isDiscovered = state.discoveredSecrets.includes(card.id) && card.secretClue;
-    if (!isDiscovered) return;
-
-    const isHovered = hoveredDocId === card.id;
-    const noteW = Math.max(122, card.w * 0.84);
-    const noteH = isHovered ? 78 : 64;
-
-    // Posiciona o post-it colado no lado direito da prova (ou à esquerda se estiver perto da borda)
-    let noteX = card.px + card.w * 0.42;
-    if (noteX + noteW / 2 > p.width - 14) {
-      noteX = card.px - card.w * 0.42;
-    }
-    const noteY = Math.min(p.height - noteH / 2 - 14, card.py + card.h * 0.24);
-
-    p.push();
-    p.translate(noteX, noteY);
-    p.rotate(isHovered ? 0 : 0.045);
-    if (isHovered) p.scale(1.06);
-
-    // Sombra realista do post-it
-    p.noStroke();
-    p.fill(0, 0, 0, 85);
-    p.rect(-noteW / 2 + 3, -noteH / 2 + 4, noteW, noteH, 2);
-
-    // Papel amarelo clássico de post-it com faixa adesiva no topo
-    p.fill(255, 241, 138);
-    p.stroke(214, 190, 68);
-    p.strokeWeight(1);
-    p.rect(-noteW / 2, -noteH / 2, noteW, noteH, 2);
-
-    // Faixa superior mais escura do post-it
-    p.noStroke();
-    p.fill(242, 221, 92);
-    p.rect(-noteW / 2, -noteH / 2, noteW, 14, 2, 2, 0, 0);
-
-    // Pequeno alfinete/fita adesiva no topo do post-it
-    p.fill(175, 34, 36);
-    p.circle(0, -noteH / 2 + 4, 6);
-
-    // Cabeçalho do post-it
-    p.fill(92, 68, 12);
-    p.textSize(7.5);
-    p.textAlign(p.LEFT, p.CENTER);
-    p.text(`📌 PISTA (${card.id})`, -noteW / 2 + 6, -noteH / 2 + 7);
-
-    // Texto da pista escrita no post-it
-    p.fill(38, 28, 18);
-    p.textSize(8.2);
-    p.textAlign(p.LEFT, p.TOP);
-    p.text(card.secretClue, -noteW / 2 + 6, -noteH / 2 + 17, noteW - 12, noteH - 20);
-
-    p.pop();
-  });
-}
-
 function drawMagnifierLens(p) {
   if (p.mouseX < 0 || p.mouseX > p.width || p.mouseY < 0 || p.mouseY > p.height) return;
 
@@ -1722,6 +1759,24 @@ function drawMagnifierLens(p) {
   p.fill(255, 248, 210, 45);
   p.noStroke();
   p.circle(p.mouseX, p.mouseY, 70);
+
+  const hoveredCard = docCardsVisuals.find((c) => c.id === hoveredDocId);
+  if (hoveredCard && hoveredCard.secretClue) {
+    const label = `🟨 POST-IT SALVO (${hoveredCard.id}): ${hoveredCard.secretClue}`;
+    p.fill(28, 22, 18, 245);
+    p.stroke(227, 190, 107);
+    p.strokeWeight(1.5);
+    const boxW = Math.min(p.width - 20, Math.max(240, p.textWidth(label) + 24));
+    const boxX = Math.min(p.width - boxW - 10, Math.max(10, p.mouseX - boxW / 2));
+    const boxY = Math.max(40, p.mouseY - 64);
+    p.rect(boxX, boxY, boxW, 28, 4);
+
+    p.noStroke();
+    p.fill(255, 235, 165);
+    p.textSize(10);
+    p.textAlign(p.LEFT, p.CENTER);
+    p.text(label, boxX + 10, boxY + 14);
+  }
   p.pop();
 }
 
@@ -1741,6 +1796,24 @@ function drawUvBlacklightEffect(p) {
     p.stroke(185, 130, 255, 220);
     p.strokeWeight(2.5);
     p.circle(p.mouseX, p.mouseY, 120);
+
+    const hoveredCard = docCardsVisuals.find((c) => c.id === hoveredDocId);
+    if (hoveredCard && hoveredCard.secretClue) {
+      const uvText = `🟨 POST-IT UV (${hoveredCard.id}): ${hoveredCard.secretClue}`;
+      p.fill(22, 10, 48, 245);
+      p.stroke(170, 110, 255);
+      p.strokeWeight(1.5);
+      const boxW = Math.min(p.width - 20, Math.max(250, p.textWidth(uvText) + 24));
+      const boxX = Math.min(p.width - boxW - 10, Math.max(10, p.mouseX - boxW / 2));
+      const boxY = Math.max(40, p.mouseY - 76);
+      p.rect(boxX, boxY, boxW, 28, 4);
+
+      p.noStroke();
+      p.fill(216, 180, 255);
+      p.textSize(10);
+      p.textAlign(p.LEFT, p.CENTER);
+      p.text(uvText, boxX + 10, boxY + 14);
+    }
   }
   p.pop();
 }
