@@ -79,7 +79,8 @@ button {
 }
 
 .btn-menu-start {
-  box-shadow: 0 5px 0 #571314, 0 10px 24px rgba(158, 42, 43, 0.4);
+  width: 100%;
+  box-shadow: 0 5px 0 #571314, 0 10px 24px rgba(158, 42, 43, 0.35);
 }
 
 .btn-secondary {
@@ -145,9 +146,9 @@ button {
 .dossier-cover {
   background-color: var(--paper-cream);
   background-image: linear-gradient(180deg, #f8f4e8 0%, #efe8d4 100%);
-  max-width: 820px;
+  max-width: 840px;
   width: 100%;
-  padding: 38px 40px;
+  padding: 36px 40px;
   border-radius: 8px;
   border-left: 18px solid #c4b28d;
   border-right: 1px solid #d9ceb4;
@@ -177,7 +178,7 @@ button {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   padding-bottom: 12px;
   border-bottom: 1px dashed #c7ba9c;
 }
@@ -221,7 +222,7 @@ button {
 
 .menu-hero-header {
   text-align: center;
-  margin: 10px 0 22px;
+  margin: 8px 0 20px;
 }
 
 .menu-eyebrow {
@@ -235,9 +236,9 @@ button {
 }
 
 .main-game-title {
-  font-size: 2.65rem;
+  font-size: 2.6rem;
   line-height: 1.15;
-  margin: 4px 0 10px;
+  margin: 4px 0 8px;
   color: var(--ink-brown);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
 }
@@ -248,46 +249,12 @@ button {
   font-size: 0.92rem;
 }
 
-.menu-stats-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 22px;
-}
-
-.menu-stat-item {
-  background-color: #e9e0c9;
-  border: 1px solid #cbbd9e;
-  border-radius: 6px;
-  padding: 10px 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.stat-icon {
-  font-size: 1.35rem;
-}
-
-.menu-stat-item strong {
-  display: block;
-  font-family: 'Courier Prime', monospace;
-  font-size: 0.84rem;
-  color: var(--ink-brown);
-}
-
-.menu-stat-item span {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-}
-
 .dedication-card {
   background-color: #fcf9f0;
   border: 1.5px dashed #b5a789;
-  padding: 20px 24px;
+  padding: 18px 22px;
   border-radius: 6px;
-  margin-bottom: 26px;
+  margin-bottom: 22px;
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
@@ -298,14 +265,188 @@ button {
   margin-bottom: 4px;
 }
 
-.center-actions {
-  justify-content: center;
+/* --- BOTÕES DO MENU INICIAL --- */
+.main-menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.menu-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.btn-menu-option {
+  background-color: #e9e0c9;
+  border: 1.5px solid #c2b28e;
+  border-radius: 6px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  color: var(--ink-brown);
+  box-shadow: 0 3px 0 #bfb08e;
+}
+
+.btn-menu-option:hover {
+  background-color: #dfd3b6;
+  border-color: var(--accent-gold);
+  transform: translateY(-2px);
+}
+
+.menu-opt-icon {
+  font-size: 1.5rem;
+}
+
+.btn-menu-option strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink-brown);
+}
+
+.btn-menu-option span {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--ink-muted);
 }
 
 .intro-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* --- MODAIS DO MENU (TROFÉUS, MANUAL E ÁUDIO) --- */
+.modal-subtitle {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+.trophies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.trophy-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1.5px solid #cbbd9e;
+  background-color: #ebe3ce;
+  opacity: 0.62;
+}
+
+.trophy-card.unlocked {
+  opacity: 1;
+  background-color: #fffdf5;
+  border-color: #d49b1e;
+  box-shadow: 0 4px 12px rgba(176, 137, 56, 0.2);
+}
+
+.trophy-icon {
+  font-size: 1.8rem;
+}
+
+.trophy-card strong {
+  display: block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.9rem;
+}
+
+.trophy-card p {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.manual-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.manual-item {
+  background-color: #fcf9f0;
+  border-left: 4px solid var(--accent-gold);
+  padding: 12px 14px;
+  border-radius: 4px;
+}
+
+.manual-item strong {
+  display: block;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+}
+
+.manual-item p {
+  font-size: 0.9rem;
+  color: var(--ink-brown);
+}
+
+.audio-settings-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  background-color: #fcf9f0;
+  border: 1px solid #d4c8ab;
+  padding: 18px;
+  border-radius: 6px;
+}
+
+.audio-setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #d4c8ab;
+}
+
+.audio-setting-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #d4c8ab;
+}
+
+.setting-desc {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.settings-select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1.5px solid #a89878;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.88rem;
+  background-color: #fff;
+  color: var(--ink-brown);
+}
+
+.audio-test-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.86rem;
 }
 
 /* --- TELA 2: CENTRAL DE CASOS --- */
@@ -1004,7 +1145,7 @@ mark.clue-highlight {
   .workspace-grid {
     grid-template-columns: 1fr;
   }
-  .menu-stats-strip {
+  .menu-secondary-grid {
     grid-template-columns: 1fr;
   }
   .dossier-cover {

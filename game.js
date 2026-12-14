@@ -1,11 +1,12 @@
 /**
  * ============================================================================
  * MOTOR DO JOGO INVESTIGATIVO — VERSÃO COMPLETA PARA DIANA
+ * Menu com Sala de Troféus, Manual do Detetive, Trilha Sonora/Efeitos (3 temas),
  * Carimbo clicável (1 clique), Luz Negra (UV), Lupa, Fios e Marca-texto
  * ============================================================================
  */
 
-const STORAGE_KEY = "dossie_diana_save_v8";
+const STORAGE_KEY = "dossie_diana_save_v9";
 
 let appState = {
   screen: "intro",
@@ -13,6 +14,8 @@ let appState = {
   deskTool: "inspect",     // 'inspect' | 'magnifier' | 'uv' | 'thread'
   pendingThreadDocId: null,
   secretUnlocked: false,
+  musicTheme: "misterio",  // 'misterio' | 'chuva' | 'tensao'
+  sfxEnabled: true,
   casesProgress: {}
 };
 
@@ -23,13 +26,83 @@ let cooldownInterval = null;
 let typedBuffer = "";
 
 // ============================================================================
-// SISTEMA DE ÁUDIO
+// DEFINIÇÃO DOS TROFÉUS / CONQUISTAS
 // ============================================================================
+
+const TROPHIES_CATALOG = [
+  {
+    id: "first-clue",
+    icon: "🔎",
+    title: "Primeira Pista",
+    desc: "Examinou seu primeiro documento ou registrou uma evidência.",
+    check: (state) => {
+      const progresses = Object.values(state.casesProgress);
+      return progresses.some((p) => p.examinedDocs.length > 0 || p.savedClues.length > 0);
+    }
+  },
+  {
+    id: "uv-eye",
+    icon: "🔦",
+    title: "Olho Clínico (Lupa / UV)",
+    desc: "Descobriu um vestígio oculto usando a Lupa ou a Luz Negra.",
+    check: (state) => {
+      const progresses = Object.values(state.casesProgress);
+      return progresses.some((p) => p.discoveredSecrets.length > 0);
+    }
+  },
+  {
+    id: "thread-master",
+    icon: "🧵",
+    title: "Mestre das Conexões",
+    desc: "Ligou documentos na mesa usando alfinetes e fios vermelhos.",
+    check: (state) => {
+      const progresses = Object.values(state.casesProgress);
+      return progresses.some((p) => p.customThreads.length > 0);
+    }
+  },
+  {
+    id: "first-case",
+    icon: "🗂️",
+    title: "Caso Encerrado",
+    desc: "Solucionou completamente seu primeiro dossiê investigativo.",
+    check: (state) => {
+      const progresses = Object.values(state.casesProgress);
+      return progresses.some((p) => p.solved);
+    }
+  },
+  {
+    id: "all-cases",
+    icon: "👑",
+    title: "Detetive Honorária",
+    desc: "Solucionou todos os 3 casos da coleção (Fácil, Médio e Difícil).",
+    check: (state) => {
+      return GAME_COLLECTION.cases.every((c) => state.casesProgress[c.id]?.solved);
+    }
+  },
+  {
+    id: "secret-letter",
+    icon: "💌",
+    title: "Segredinho Encontrado",
+    desc: "Descobriu a carta confidencial escondida no menu inicial.",
+    check: (state) => Boolean(state.secretUnlocked)
+  }
+];
+
+// ============================================================================
+// SISTEMA DE ÁUDIO (3 TRILHAS SONORAS + EFEITOS CONFIGURÁVEIS)
+// ============================================================================
+
+const THEME_NAMES = {
+  misterio: "Mistério Noturno",
+  chuva: "Chuva no Escritório",
+  tensao: "Tensão Forense"
+};
 
 const SoundEngine = {
   ctx: null,
   isPlaying: false,
   loopTimer: null,
+  rainNode: null,
   stepIndex: 0,
 
   init() {
@@ -49,49 +122,145 @@ const SoundEngine = {
     } else {
       this.startMusic();
     }
-    updateAudioButtonUI();
+    updateAudioUI();
+  },
+
+  setTheme(themeKey) {
+    appState.musicTheme = themeKey;
+    saveData();
+    updateAudioUI();
+    if (this.isPlaying) {
+      this.stopMusic();
+      this.startMusic();
+    }
+  },
+
+  toggleSfx() {
+    appState.sfxEnabled = !appState.sfxEnabled;
+    saveData();
+    updateAudioUI();
+    if (appState.sfxEnabled) {
+      this.playPaperSound(true);
+    }
   },
 
   startMusic() {
     this.init();
     if (this.isPlaying) return;
     this.isPlaying = true;
+    this.stepIndex = 0;
 
-    const chords = [
-      [146.83, 174.61, 220.00], // Dm
-      [130.81, 164.81, 196.00], // C
-      [116.54, 146.83, 174.61], // Bb
-      [110.00, 138.59, 164.81]  // A
-    ];
+    if (appState.musicTheme === "chuva") {
+      this.startRainAmbience();
+    }
 
-    const playAmbientStep = () => {
+    const playStep = () => {
       if (!this.isPlaying || !this.ctx) return;
       const now = this.ctx.currentTime;
-      const chord = chords[this.stepIndex % chords.length];
 
-      chord.forEach((freq, i) => {
+      if (appState.musicTheme === "misterio") {
+        const chords = [
+          [146.83, 174.61, 220.00], // Dm
+          [130.81, 164.81, 196.00], // C
+          [116.54, 146.83, 174.61], // Bb
+          [110.00, 138.59, 164.81]  // A
+        ];
+        const chord = chords[this.stepIndex % chords.length];
+        chord.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.02, now + 0.8);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 3.5);
+        });
+      } else if (appState.musicTheme === "chuva") {
+        // Piano lento melancólico sobre o som de chuva
+        const notes = [293.66, 349.23, 329.63, 261.63, 220.00, 261.63];
+        const freq = notes[this.stepIndex % notes.length];
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = i === 0 ? "triangle" : "sine";
+        osc.type = "sine";
         osc.frequency.setValueAtTime(freq, now);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.02, now + 0.8);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+        gain.gain.exponentialRampToValueAtTime(0.025, now + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
 
         osc.connect(gain);
         gain.connect(this.ctx.destination);
-
         osc.start(now);
-        osc.stop(now + 3.5);
-      });
+        osc.stop(now + 3.2);
+      } else if (appState.musicTheme === "tensao") {
+        // Pulso grave investigativo
+        const bassNotes = [98.00, 98.00, 103.83, 92.50];
+        const freq = bassNotes[this.stepIndex % bassNotes.length];
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.7);
+      }
 
       this.stepIndex++;
     };
 
-    playAmbientStep();
-    this.loopTimer = setInterval(playAmbientStep, 3600);
-    updateAudioButtonUI();
+    const intervalMs = appState.musicTheme === "tensao" ? 1800 : 3500;
+    playStep();
+    this.loopTimer = setInterval(playStep, intervalMs);
+    updateAudioUI();
+  },
+
+  startRainAmbience() {
+    if (!this.ctx || this.rainNode) return;
+    const bufferSize = this.ctx.sampleRate * 3;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(520, this.ctx.currentTime);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.018, this.ctx.currentTime);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start();
+    this.rainNode = noise;
+  },
+
+  stopRainAmbience() {
+    if (this.rainNode) {
+      try {
+        this.rainNode.stop();
+        this.rainNode.disconnect();
+      } catch (e) {}
+      this.rainNode = null;
+    }
   },
 
   stopMusic() {
@@ -100,11 +269,13 @@ const SoundEngine = {
       clearInterval(this.loopTimer);
       this.loopTimer = null;
     }
-    updateAudioButtonUI();
+    this.stopRainAmbience();
+    updateAudioUI();
   },
 
-  playPaperSound() {
-    if (!this.isPlaying || !this.ctx) return;
+  playPaperSound(force = false) {
+    if (!force && !appState.sfxEnabled) return;
+    this.init();
     const now = this.ctx.currentTime;
     const bufferSize = this.ctx.sampleRate * 0.13;
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
@@ -130,8 +301,9 @@ const SoundEngine = {
     noise.start(now);
   },
 
-  playSuccessChime() {
-    if (!this.ctx) this.init();
+  playSuccessChime(force = false) {
+    if (!force && !appState.sfxEnabled) return;
+    this.init();
     const notes = [440, 554.37, 659.25, 880];
     notes.forEach((freq, idx) => {
       const now = this.ctx.currentTime + idx * 0.08;
@@ -151,7 +323,8 @@ const SoundEngine = {
   },
 
   playErrorThud() {
-    if (!this.isPlaying || !this.ctx) return;
+    if (!appState.sfxEnabled) return;
+    this.init();
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -169,14 +342,33 @@ const SoundEngine = {
   }
 };
 
-function updateAudioButtonUI() {
-  const btn = document.getElementById("btn-audio-toggle");
+function updateAudioUI() {
+  const btnFloat = document.getElementById("btn-audio-toggle");
+  const btnModalMusic = document.getElementById("btn-modal-music-toggle");
+  const btnModalSfx = document.getElementById("btn-modal-sfx-toggle");
+  const themeSelect = document.getElementById("music-theme-select");
+  const menuMusicLabel = document.getElementById("menu-music-label");
+
   if (SoundEngine.isPlaying) {
-    btn.textContent = "🔊 Música: ON";
-    btn.classList.add("playing");
+    btnFloat.textContent = "🔊 Música: ON";
+    btnFloat.classList.add("playing");
+    if (btnModalMusic) btnModalMusic.textContent = "🔊 Música: ON (Desligar)";
   } else {
-    btn.textContent = "🔇 Música: OFF";
-    btn.classList.remove("playing");
+    btnFloat.textContent = "🔇 Música: OFF";
+    btnFloat.classList.remove("playing");
+    if (btnModalMusic) btnModalMusic.textContent = "🔇 Música: OFF (Ligar)";
+  }
+
+  if (btnModalSfx) {
+    btnModalSfx.textContent = appState.sfxEnabled ? "🔊 Efeitos: ON" : "🔇 Efeitos: OFF";
+  }
+
+  if (themeSelect) {
+    themeSelect.value = appState.musicTheme;
+  }
+
+  if (menuMusicLabel) {
+    menuMusicLabel.textContent = `Tema: ${THEME_NAMES[appState.musicTheme] || "Mistério Noturno"}`;
   }
 }
 
@@ -189,6 +381,8 @@ document.addEventListener("DOMContentLoaded", () => {
   applyCoverPersonalization();
   bindUIEvents();
   setupEasterEggListeners();
+  updateAudioUI();
+  updateTrophyCounterUI();
 });
 
 function loadSavedData() {
@@ -196,12 +390,10 @@ function loadSavedData() {
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.casesProgress) {
-        appState.casesProgress = parsed.casesProgress;
-      }
-      if (parsed && parsed.secretUnlocked) {
-        appState.secretUnlocked = true;
-      }
+      if (parsed && parsed.casesProgress) appState.casesProgress = parsed.casesProgress;
+      if (parsed && parsed.secretUnlocked) appState.secretUnlocked = true;
+      if (parsed && parsed.musicTheme) appState.musicTheme = parsed.musicTheme;
+      if (typeof parsed.sfxEnabled === "boolean") appState.sfxEnabled = parsed.sfxEnabled;
     } catch (e) {
       console.warn("Save anterior ignorado.");
     }
@@ -213,9 +405,41 @@ function saveData() {
     STORAGE_KEY,
     JSON.stringify({
       casesProgress: appState.casesProgress,
-      secretUnlocked: appState.secretUnlocked
+      secretUnlocked: appState.secretUnlocked,
+      musicTheme: appState.musicTheme,
+      sfxEnabled: appState.sfxEnabled
     })
   );
+  updateTrophyCounterUI();
+}
+
+function updateTrophyCounterUI() {
+  const unlockedCount = TROPHIES_CATALOG.filter((t) => t.check(appState)).length;
+  const el = document.getElementById("menu-trophy-counter");
+  if (el) {
+    el.textContent = `${unlockedCount} de ${TROPHIES_CATALOG.length} conquistas`;
+  }
+}
+
+function renderTrophiesModal() {
+  const grid = document.getElementById("trophies-grid");
+  grid.innerHTML = "";
+
+  TROPHIES_CATALOG.forEach((trophy) => {
+    const isUnlocked = trophy.check(appState);
+    const card = document.createElement("div");
+    card.className = `trophy-card ${isUnlocked ? "unlocked" : ""}`;
+    card.innerHTML = `
+      <div class="trophy-icon">${isUnlocked ? trophy.icon : "🔒"}</div>
+      <div>
+        <strong>${trophy.title}</strong>
+        <p>${trophy.desc}</p>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById("modal-trophies").classList.remove("hidden");
 }
 
 function setupEasterEggListeners() {
@@ -314,6 +538,7 @@ function switchScreen(screenName) {
 
   if (screenName === "intro") {
     document.getElementById("screen-intro").classList.remove("hidden");
+    updateTrophyCounterUI();
   } else if (screenName === "cases") {
     document.getElementById("screen-cases").classList.remove("hidden");
     renderCasesHub();
@@ -945,6 +1170,58 @@ function bindUIEvents() {
     SoundEngine.startMusic();
     SoundEngine.playPaperSound();
     switchScreen("cases");
+  });
+
+  // Botões do Menu Inicial: Sala de Troféus, Manual e Áudio
+  document.getElementById("btn-open-trophies").addEventListener("click", () => {
+    SoundEngine.playPaperSound();
+    renderTrophiesModal();
+  });
+  document.getElementById("close-trophies-modal").addEventListener("click", () => {
+    document.getElementById("modal-trophies").classList.add("hidden");
+  });
+  document.getElementById("btn-close-trophies").addEventListener("click", () => {
+    document.getElementById("modal-trophies").classList.add("hidden");
+  });
+
+  document.getElementById("btn-open-manual").addEventListener("click", () => {
+    SoundEngine.playPaperSound();
+    document.getElementById("modal-manual").classList.remove("hidden");
+  });
+  document.getElementById("close-manual-modal").addEventListener("click", () => {
+    document.getElementById("modal-manual").classList.add("hidden");
+  });
+  document.getElementById("btn-close-manual").addEventListener("click", () => {
+    document.getElementById("modal-manual").classList.add("hidden");
+  });
+
+  document.getElementById("btn-open-audio-settings").addEventListener("click", () => {
+    SoundEngine.playPaperSound();
+    updateAudioUI();
+    document.getElementById("modal-audio").classList.remove("hidden");
+  });
+  document.getElementById("close-audio-modal").addEventListener("click", () => {
+    document.getElementById("modal-audio").classList.add("hidden");
+  });
+  document.getElementById("btn-close-audio").addEventListener("click", () => {
+    document.getElementById("modal-audio").classList.add("hidden");
+  });
+
+  // Controles internos do Modal de Áudio
+  document.getElementById("btn-modal-music-toggle").addEventListener("click", () => {
+    SoundEngine.toggleMusic();
+  });
+  document.getElementById("music-theme-select").addEventListener("change", (e) => {
+    SoundEngine.setTheme(e.target.value);
+  });
+  document.getElementById("btn-modal-sfx-toggle").addEventListener("click", () => {
+    SoundEngine.toggleSfx();
+  });
+  document.getElementById("btn-test-paper").addEventListener("click", () => {
+    SoundEngine.playPaperSound(true);
+  });
+  document.getElementById("btn-test-chime").addEventListener("click", () => {
+    SoundEngine.playSuccessChime(true);
   });
 
   document.getElementById("btn-back-title").addEventListener("click", () => switchScreen("intro"));

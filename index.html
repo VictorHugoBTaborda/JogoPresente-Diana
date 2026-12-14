@@ -19,12 +19,11 @@
 
   <!-- TELA 1: MENU INICIAL -->
   <section id="screen-intro" class="screen active">
-    <div class="menu-backdrop-glow"></div>
     <div class="dossier-cover title-screen-layout">
       <div class="dossier-tab-top">ARQUIVO CONFIDENCIAL • EDIÇÃO DIANA</div>
 
       <div class="cover-top-row">
-        <button type="button" id="secret-stamp-trigger" class="stamp-confidential stamp-clickable" title="Carimbo Oficial">
+        <button type="button" id="secret-stamp-trigger" class="stamp-confidential stamp-clickable" title="Clique para abrir">
           ACESSO RESTRITO // DEPARTAMENTO DE MISTÉRIOS
         </button>
         <span class="case-code" id="intro-series-code">COLEÇÃO ESPECIAL</span>
@@ -36,30 +35,6 @@
         <p class="subtitle-tagline">Examine provas • Use a Lupa e Luz Negra • Conecte pistas com fios</p>
       </div>
 
-      <div class="menu-stats-strip">
-        <div class="menu-stat-item">
-          <span class="stat-icon">🗂️</span>
-          <div>
-            <strong>3 Casos Fechados</strong>
-            <span>Fácil, Médio e Difícil</span>
-          </div>
-        </div>
-        <div class="menu-stat-item">
-          <span class="stat-icon">🔦</span>
-          <div>
-            <strong>Lupa & Luz Negra UV</strong>
-            <span>Marcas invisíveis nos papéis</span>
-          </div>
-        </div>
-        <div class="menu-stat-item">
-          <span class="stat-icon">🧵</span>
-          <div>
-            <strong>Quadro de Conexões</strong>
-            <span>Ligue evidências na mesa</span>
-          </div>
-        </div>
-      </div>
-      
       <div class="dedication-card">
         <p class="dedication-to">Preparado especialmente para <strong id="intro-friend-name">Diana</strong>,</p>
         <p id="intro-dedication-text">
@@ -67,10 +42,37 @@
         </p>
       </div>
 
-      <div class="intro-actions center-actions">
+      <!-- MENU PRINCIPAL DE NAVEGAÇÃO -->
+      <div class="main-menu-nav">
         <button id="btn-enter-hub" class="btn-primary btn-large btn-menu-start">
-          📂 Iniciar Investigação (Com Música)
+          📂 Iniciar Investigação
         </button>
+
+        <div class="menu-secondary-grid">
+          <button id="btn-open-trophies" class="btn-menu-option">
+            <span class="menu-opt-icon">🏆</span>
+            <div>
+              <strong>Sala de Troféus</strong>
+              <span id="menu-trophy-counter">0 de 6 conquistas</span>
+            </div>
+          </button>
+
+          <button id="btn-open-manual" class="btn-menu-option">
+            <span class="menu-opt-icon">📖</span>
+            <div>
+              <strong>Manual do Detetive</strong>
+              <span>Como jogar e ferramentas</span>
+            </div>
+          </button>
+
+          <button id="btn-open-audio-settings" class="btn-menu-option">
+            <span class="menu-opt-icon">🎵</span>
+            <div>
+              <strong>Trilha Sonora & Efeitos</strong>
+              <span id="menu-music-label">Tema: Mistério Noturno</span>
+            </div>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -189,6 +191,99 @@
       </aside>
     </div>
   </main>
+
+  <!-- MODAL: SALA DE TROFÉUS / CONQUISTAS -->
+  <div id="modal-trophies" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content paper-sheet">
+      <button class="modal-close" id="close-trophies-modal" aria-label="Fechar">✕</button>
+      <div class="stamp-confidential" style="color: #8a6418; border-color: #8a6418;">
+        DEPARTAMENTO DE MÉRITO // CONQUISTAS
+      </div>
+      <h2 style="margin-top: 10px;">🏆 Sala de Troféus da Detetive</h2>
+      <p class="modal-subtitle">Suas medalhas são desbloqueadas automaticamente conforme você investiga os casos.</p>
+      <div id="trophies-grid" class="trophies-grid"></div>
+      <div class="doc-footer" style="margin-top: 18px;">
+        <button id="btn-close-trophies" class="btn-primary">Voltar ao Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MANUAL DO DETETIVE (COMO JOGAR) -->
+  <div id="modal-manual" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content paper-sheet">
+      <button class="modal-close" id="close-manual-modal" aria-label="Fechar">✕</button>
+      <div class="stamp-confidential">GUIA DE CAMPO // INSTRUÇÕES</div>
+      <h2 style="margin-top: 10px;">📖 Manual do Detetive</h2>
+      <div class="manual-sections">
+        <div class="manual-item">
+          <strong>👆 1. Examinar & Marca-Texto</strong>
+          <p>Clique em qualquer papel espalhado sobre a mesa para abrir o depoimento completo. Dentro dele, clique em <em>"Grifar Palavras-Chave"</em> para destacar horários, nomes e contradições.</p>
+        </div>
+        <div class="manual-item">
+          <strong>🔍 2. Lupa Forense & 🔦 Luz Negra (UV)</strong>
+          <p>Alguns documentos escondem detalhes invisíveis a olho nu! Ative a <strong>Lupa</strong> ou a <strong>Luz Negra (UV)</strong> na barra superior da mesa e passe o cursor sobre os papéis para revelar segredos.</p>
+        </div>
+        <div class="manual-item">
+          <strong>🧵 3. Quadro de Conexões (Fios Vermelhos)</strong>
+          <p>Ative <em>"Ligar Fios"</em>, clique em um documento e depois em outro para prender um alfinete com fio vermelho ligando as evidências.</p>
+        </div>
+        <div class="manual-item">
+          <strong>📎 4. Dedução com Prova & Credibilidade (🎖️🎖️🎖️)</strong>
+          <p>Para avançar de envelope, marque a conclusão correta <strong>e anexe o documento exato</strong> que comprova aquela pista. Se errar 3 vezes seguidas, aguarde 15 segundos para revisar os papéis.</p>
+        </div>
+      </div>
+      <div class="doc-footer" style="margin-top: 18px;">
+        <button id="btn-close-manual" class="btn-primary">Entendido, estou pronta!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRILHA SONORA & EFEITOS -->
+  <div id="modal-audio" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content paper-sheet">
+      <button class="modal-close" id="close-audio-modal" aria-label="Fechar">✕</button>
+      <div class="stamp-confidential">EQUIPAMENTO DE ÁUDIO // SINTONIA</div>
+      <h2 style="margin-top: 10px;">🎵 Trilha Sonora & Efeitos</h2>
+      <p class="modal-subtitle">Escolha a trilha de fundo da sua investigação e configure os efeitos sonoros.</p>
+
+      <div class="audio-settings-box">
+        <div class="audio-setting-row">
+          <div>
+            <strong>Música de Fundo</strong>
+            <p class="setting-desc">Trilha ambiente gerada em tempo real</p>
+          </div>
+          <button id="btn-modal-music-toggle" class="btn-primary">🔇 Ligar Música</button>
+        </div>
+
+        <div class="audio-setting-column">
+          <label for="music-theme-select"><strong>Estilo da Trilha Sonora:</strong></label>
+          <select id="music-theme-select" class="settings-select">
+            <option value="misterio">🎹 Mistério Noturno (Acordes suaves de suspense)</option>
+            <option value="chuva">🌧️ Chuva no Escritório (Chuva relaxante + piano lento)</option>
+            <option value="tensao">🕵️ Tensão Forense (Pulso grave de investigação)</option>
+          </select>
+        </div>
+
+        <div class="audio-setting-row">
+          <div>
+            <strong>Efeitos Sonoros (Papel, Pistas e Cliques)</strong>
+            <p class="setting-desc">Sons ao folhear documentos e descobrir pistas</p>
+          </div>
+          <button id="btn-modal-sfx-toggle" class="btn-secondary">🔊 Efeitos: ON</button>
+        </div>
+
+        <div class="audio-test-strip">
+          <span>Testar efeitos:</span>
+          <button id="btn-test-paper" class="btn-small">📄 Folhear Papel</button>
+          <button id="btn-test-chime" class="btn-small">✨ Pista Descoberta</button>
+        </div>
+      </div>
+
+      <div class="doc-footer" style="margin-top: 18px;">
+        <button id="btn-close-audio" class="btn-primary">Salvar e Voltar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: VISUALIZADOR DE DOCUMENTO COM MARCA-TEXTO -->
   <div id="modal-document" class="modal hidden" role="dialog" aria-modal="true">
